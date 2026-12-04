@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Administrator — Balai Monitor SFRID Kelas II Padang</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/tokens.css" />
+  <link rel="stylesheet" href="../assets/css/base.css" />
+  <link rel="stylesheet" href="../assets/css/layout.css" />
+  <link rel="stylesheet" href="../assets/css/pages.css" />
+  <link rel="stylesheet" href="../assets/css/admin.css" />
+</head>
+<body class="admin-body is-auth-checking">
+  <div class="admin-shell">
+    <div class="admin-sidebar-backdrop" id="admin-sidebar-backdrop"></div>
+
+    <aside class="admin-sidebar" id="admin-sidebar" aria-label="Navigasi Administrator">
+      <div class="admin-sidebar__brand">
+        <img class="admin-sidebar__logo" src="../assets/images/logo/logo-balmon.png" alt="Logo Balmon Padang" />
+        <div>
+          <div class="admin-sidebar__title">Balai Monitor SFRID Kelas II Padang</div>
+          <div class="admin-sidebar__role" id="admin-sidebar-role-label">Panel Administrator</div>
+        </div>
+      </div>
+
+      <nav class="admin-nav">
+        <div class="admin-nav-section">Ringkasan &amp; Dokumen</div>
+        <button type="button" class="admin-nav-btn is-active" data-admin-view="overview">
+          <span>Dashboard</span>
+        </button>
+        <button type="button" class="admin-nav-btn" data-admin-view="manage">
+          <span>Kelola Laporan Kinerja</span>
+        </button>
+        <button type="button" class="admin-nav-btn" data-admin-view="add">
+          <span>Tambah Laporan</span>
+        </button>
+
+        <div class="admin-nav-section">Layanan &amp; Konten</div>
+        <button type="button" class="admin-nav-btn" data-admin-view="complaints">
+          <span>Pengaduan &amp; Kontak</span>
+          <span class="admin-nav-btn__badge" id="nav-complaints-badge" hidden>0</span>
+        </button>
+        <button type="button" class="admin-nav-btn" data-admin-view="content">
+          <span>Manajemen Konten</span>
+        </button>
+
+        <div class="admin-nav-section">Sistem &amp; Keamanan</div>
+        <button type="button" class="admin-nav-btn" data-admin-view="users" id="nav-users-btn" data-requires-super-admin="true" hidden>
+          <span>Manajemen Pengguna</span>
+        </button>
+        <button type="button" class="admin-nav-btn" data-admin-view="audit">
+          <span>Riwayat Aktivitas</span>
+        </button>
+        <button type="button" class="admin-nav-btn" data-admin-view="settings">
+          <span>Pengaturan</span>
+        </button>
+
+        <a class="admin-nav-btn" href="../index.html" target="_blank" rel="noopener noreferrer" style="margin-top:0.5rem;">
+          <span>Lihat Website Publik</span>
+        </a>
+        <button type="button" class="admin-nav-btn admin-nav-btn--logout" id="admin-logout-btn">
+          <span>Logout</span>
+        </button>
+      </nav>
+    </aside>
+
+    <div class="admin-main">
+      <header class="admin-topbar">
+        <div class="admin-topbar__left">
+          <button type="button" class="admin-mobile-toggle" id="admin-sidebar-toggle" aria-label="Buka menu administrator" aria-expanded="false">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <line x1="4" x2="20" y1="6" y2="6" />
+              <line x1="4" x2="20" y1="12" y2="12" />
+              <line x1="4" x2="20" y1="18" y2="18" />
+            </svg>
+          </button>
+          <h1 class="admin-topbar__heading" id="admin-view-title">Dashboard Pengelolaan Balmon Padang</h1>
+        </div>
+        <div class="admin-topbar__user">
+          <button type="button" class="btn btn--sm btn--outline" id="admin-global-refresh-btn" title="Muat ulang data dari Supabase">Muat Ulang Data</button>
+          <span>Masuk sebagai: <strong id="admin-user-label">-</strong></span>
+        </div>
+      </header>
+
+      <main class="admin-content">
+        <div id="admin-global-notice"></div>
+
+        <!-- VIEW 1: DASHBOARD OVERVIEW -->
+        <section class="admin-view is-active" id="view-overview">
+          <div class="admin-stats-grid" id="admin-stats-grid"></div>
+
+          <div class="admin-dashboard-split admin-dashboard-split--equal" style="margin-bottom:0.25rem;">
+            <article class="admin-panel-card">
+              <div class="admin-panel-card__head">
+                <div>
+                  <h2 style="font-size:1.05rem;">Grafik Laporan Kinerja per Tahun</h2>
+                  <p style="font-size:0.8rem;color:var(--text-muted);margin:0;">Statistik dokumen Published dan Draft berdasarkan database Supabase.</p>
+                </div>
+              </div>
+              <div class="admin-chart-wrap" id="overview-reports-chart"></div>
+            </article>
+
+            <article class="admin-panel-card">
+              <div class="admin-panel-card__head">
+                <div>
+                  <h2 style="font-size:1.05rem;">Statistik Pengaduan &amp; Konten Publik</h2>
+                  <p style="font-size:0.8rem;color:var(--text-muted);margin:0;">Distribusi status penanganan pengaduan dan kelengkapan konten.</p>
+                </div>
+              </div>
+              <div class="admin-chart-wrap" id="overview-complaints-chart"></div>
+            </article>
+          </div>
+
+          <div class="admin-dashboard-split">
+            <article class="admin-panel-card">
+              <div class="admin-panel-card__head">
+                <h2 style="font-size:1.05rem;">Laporan Kinerja Terbaru</h2>
+                <button type="button" class="btn btn--sm btn--primary" data-jump-view="add">+ Tambah Laporan</button>
+              </div>
+              <div id="overview-recent-reports"></div>
+            </article>
+
+            <article class="admin-panel-card">
+              <div class="admin-panel-card__head">
+                <h2 style="font-size:1.05rem;">Pengaduan Masuk Terbaru</h2>
+                <button type="button" class="btn btn--sm btn--outline" data-jump-view="complaints">Kelola Pengaduan</button>
+              </div>
+              <div id="overview-recent-complaints"></div>
+            </article>
+          </div>
+
+          <article class="admin-panel-card">
+            <div class="admin-panel-card__head">
+              <h2 style="font-size:1.05rem;">Aktivitas Pengelolaan Sistem Terbaru</h2>
+              <button type="button" class="btn btn--sm btn--outline" data-jump-view="audit">Lihat Semua Log</button>
+            </div>
+            <div id="overview-recent-logs"></div>
+          </article>
+        </section>
+
+        <!-- VIEW 2: KELOLA LAPORAN KINERJA -->
+        <section class="admin-view" id="view-manage">
+          <article class="admin-panel-card">
+            <div class="admin-panel-card__head">
+              <div>
+                <h2 style="font-size:1.15rem;">Daftar Dokumen Laporan Kinerja</h2>
+                <p style="font-size:0.85rem;color:var(--text-muted);margin:0;">Kelola judul, tahun, deskripsi, file PDF, status publikasi, serta penghapusan dokumen.</p>
+              </div>
+              <button type="button" class="btn btn--sm btn--primary" data-jump-view="add">+ Tambah Laporan Baru</button>
+            </div>
+
+            <div class="admin-filter-bar">
+              <input type="search" class="form-control" id="manage-search-input" placeholder="Cari judul, ringkasan, atau nama file..." aria-label="Cari laporan" />
+              <select class="form-control" id="manage-year-filter" aria-label="Filter tahun">
+                <option value="">Semua Tahun</option>
+              </select>
+              <select class="form-control" id="manage-category-filter" aria-label="Filter kategori">
+                <option value="">Semua Kategori</option>
+              </select>
+              <select class="form-control" id="manage-status-filter" aria-label="Filter status publikasi">
+                <option value="">Semua Status</option>
+                <option value="published">Published</option>
+                <option value="draft">Draft</option>
+              </select>
+              <select class="form-control" id="manage-sort-select" aria-label="Urutkan laporan">
+                <option value="year_desc">Urut: Tahun Terbaru</option>
+                <option value="year_asc">Urut: Tahun Terlama</option>
+                <option value="updated_desc">Urut: Terakhir Diubah</option>
+                <option value="title_asc">Urut: Judul (A-Z)</option>
+              </select>
+            </div>
+
+            <div class="admin-table-wrap" id="manage-reports-table-host"></div>
+            <div class="admin-pagination" id="manage-reports-pagination"></div>
+          </article>
+        </section>
+
+        <!-- VIEW 3: TAMBAH LAPORAN -->
+        <section class="admin-view" id="view-add">
+          <article class="admin-panel-card">
+            <div class="admin-panel-card__head">
+              <div>
+                <h2 style="font-size:1.15rem;">Tambah Laporan Kinerja Baru</h2>
+                <p style="font-size:0.85rem;color:var(--text-muted);margin:0;">
+                  Unggah dokumen laporan (PDF, DOC/DOCX, XLS/XLSX, ZIP — maks. 50 MB). Cover halaman pertama otomatis diambil untuk file PDF.
+                </p>
+              </div>
+            </div>
+
+            <div id="add-report-status"></div>
+
+            <form id="add-report-form" class="report-upload-grid" novalidate>
+              <div class="report-upload-dropzone" id="add-dropzone">
+                <input type="file" id="add-pdf-input" accept=".pdf,.doc,.docx,.xls,.xlsx,.zip,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/zip" class="sr-only" />
+                <div class="report-preview-box" id="add-cover-preview">
+                  <div class="report-preview-placeholder">
+                    <span>Pratinjau cover dokumen</span>
+                  </div>
+                </div>
+                <div class="report-dropzone-actions">
+                  <label for="add-pdf-input" class="btn btn--outline btn--sm" style="cursor:pointer;">
+                    Pilih File Dokumen (Maks. 50 MB)
+                  </label>
+                  <span class="report-file-name" id="add-file-name">Format: PDF, DOC, DOCX, XLS, XLSX, ZIP</span>
+                </div>
+              </div>
+
+              <div class="report-upload-fields">
+                <div class="form-grid form-grid--2">
+                  <div>
+                    <label class="form-label" for="add-title-input">Judul Laporan *</label>
+                    <input type="text" class="form-control" id="add-title-input" required placeholder="Contoh: Laporan Kinerja Instansi Pemerintah (LKjIP) Tahun 2026" />
+                  </div>
+                  <div>
+                    <label class="form-label" for="add-year-input">Tahun Laporan *</label>
+                    <input type="number" class="form-control" id="add-year-input" min="1990" max="2100" required />
+                  </div>
+                </div>
+
+                <div class="form-grid form-grid--2">
+                  <div>
+                    <label class="form-label" for="add-periode-select">Periode *</label>
+                    <select class="form-control" id="add-periode-select">
+                      <option value="Tahunan">Tahunan</option>
+                      <option value="Semester I">Semester I</option>
+                      <option value="Semester II">Semester II</option>
+                      <option value="Triwulan I">Triwulan I</option>
+                      <option value="Triwulan II">Triwulan II</option>
+                      <option value="Triwulan III">Triwulan III</option>
+                      <option value="Triwulan IV">Triwulan IV</option>
+                      <option value="Lainnya">Lainnya</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="form-label" for="add-kategori-select">Kategori Laporan *</label>
+                    <select class="form-control" id="add-kategori-select">
+                      <option value="Laporan Kinerja">Laporan Kinerja (LKjIP)</option>
+                      <option value="Laporan Tahunan">Laporan Tahunan</option>
+                      <option value="Laporan Keuangan">Laporan Keuangan</option>
+                      <option value="Laporan Monitoring">Laporan Monitoring</option>
+                      <option value="Lainnya">Lainnya</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="form-label" for="add-summary-input">Deskripsi Laporan</label>
+                  <textarea class="form-control" id="add-summary-input" placeholder="Ringkasan singkat isi atau cakupan laporan kinerja..."></textarea>
+                </div>
+
+                <div>
+                  <label class="form-label" for="add-status-select">Status Publikasi</label>
+                  <select class="form-control" id="add-status-select">
+                    <option value="published">Published (Tampil di Website Publik)</option>
+                    <option value="draft">Draft (Disimpan Privat untuk Administrator)</option>
+                  </select>
+                </div>
+
+                <div id="add-upload-progress" hidden style="padding:0.75rem 0.9rem;border-radius:var(--radius-md);background:var(--color-slate-50);border:1px solid var(--border-color);">
+                  <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.82rem;margin-bottom:0.4rem;">
+                    <strong id="add-progress-label">Menyiapkan file...</strong>
+                    <span id="add-progress-pct" style="font-weight:700;color:var(--color-blue-600);">0%</span>
+                  </div>
+                  <div style="height:8px;border-radius:999px;background:var(--color-slate-200);overflow:hidden;">
+                    <div id="add-progress-bar" style="height:100%;width:0%;background:var(--color-blue-500);transition:width 120ms linear;"></div>
+                  </div>
+                  <div id="add-progress-meta" style="font-size:0.75rem;color:var(--text-muted);margin-top:0.35rem;"></div>
+                </div>
+
+                <div class="report-upload-submit-row">
+                  <button type="submit" class="btn btn--primary" id="add-submit-btn">Simpan Laporan</button>
+                  <button type="button" class="btn btn--outline" id="add-reset-btn">Reset Form</button>
+                </div>
+              </div>
+            </form>
+          </article>
+        </section>
+
+        <!-- VIEW 4: PENGADUAN & KONTAK -->
+        <section class="admin-view" id="view-complaints">
+          <article class="admin-panel-card">
+            <div class="admin-panel-card__head">
+              <div>
+                <h2 style="font-size:1.15rem;">Manajemen Pengaduan &amp; Pesan Kontak</h2>
+                <p style="font-size:0.85rem;color:var(--text-muted);margin:0;">Kelola pesan masuk dari formulir kontak website, perbarui status tindak lanjut, dan catat keterangan.</p>
+              </div>
+              <button type="button" class="btn btn--sm btn--outline" id="refresh-complaints-btn">Muat Ulang</button>
+            </div>
+
+            <div class="admin-filter-bar">
+              <input type="search" class="form-control" id="complaints-search-input" placeholder="Cari nama, email, instansi, atau isi pesan..." aria-label="Cari pengaduan" />
+              <select class="form-control" id="complaints-status-filter" aria-label="Filter status pengaduan">
+                <option value="">Semua Status</option>
+                <option value="Baru">Baru</option>
+                <option value="Diproses">Diproses</option>
+                <option value="Selesai">Selesai</option>
+              </select>
+              <select class="form-control" id="complaints-topic-filter" aria-label="Filter topik">
+                <option value="">Semua Topik</option>
+              </select>
+              <select class="form-control" id="complaints-sort-select" aria-label="Urutkan pengaduan">
+                <option value="newest">Urut: Terbaru</option>
+                <option value="oldest">Urut: Terlama</option>
+                <option value="status">Urut: Status</option>
+              </select>
+            </div>
+
+            <div class="admin-table-wrap" id="complaints-table-host"></div>
+            <div class="admin-pagination" id="complaints-pagination"></div>
+          </article>
+        </section>
+
+        <!-- VIEW 5: MANAJEMEN KONTEN -->
+        <section class="admin-view" id="view-content">
+          <article class="admin-panel-card">
+            <div class="admin-panel-card__head">
+              <div>
+                <h2 style="font-size:1.15rem;">Manajemen Konten Website</h2>
+                <p style="font-size:0.85rem;color:var(--text-muted);margin:0;">Kelola Berita &amp; Pengumuman, Galeri Kegiatan, Regulasi, dan FAQ Layanan secara langsung ke halaman publik.</p>
+              </div>
+              <button type="button" class="btn btn--sm btn--primary" id="content-add-btn">+ Tambah Konten</button>
+            </div>
+
+            <div class="admin-subtabs" role="tablist" aria-label="Modul Konten">
+              <button type="button" class="admin-subtab-btn is-active" data-content-tab="berita">Berita &amp; Pengumuman</button>
+              <button type="button" class="admin-subtab-btn" data-content-tab="galeri">Galeri Kegiatan</button>
+              <button type="button" class="admin-subtab-btn" data-content-tab="regulasi">Regulasi</button>
+              <button type="button" class="admin-subtab-btn" data-content-tab="faq">FAQ Layanan</button>
+            </div>
+
+            <div class="admin-filter-bar admin-filter-bar--3">
+              <input type="search" class="form-control" id="content-search-input" placeholder="Cari judul, kategori, atau isi konten..." aria-label="Cari konten" />
+              <select class="form-control" id="content-status-filter" aria-label="Filter status konten">
+                <option value="">Semua Status</option>
+                <option value="published">Published</option>
+                <option value="draft">Draft</option>
+              </select>
+              <select class="form-control" id="content-sort-select" aria-label="Urutkan konten">
+                <option value="default">Urut: Default / Urutan</option>
+                <option value="newest">Urut: Terbaru</option>
+                <option value="title_asc">Urut: Judul / Pertanyaan (A-Z)</option>
+              </select>
+            </div>
+
+            <div class="admin-table-wrap" id="content-table-host"></div>
+            <div class="admin-pagination" id="content-pagination"></div>
+          </article>
+        </section>
+
+        <!-- VIEW 6: MANAJEMEN PENGGUNA (SUPER_ADMIN ONLY) -->
+        <section class="admin-view" id="view-users">
+          <article class="admin-panel-card">
+            <div class="admin-panel-card__head">
+              <div>
+                <h2 style="font-size:1.15rem;">Manajemen Pengguna Administrator</h2>
+                <p style="font-size:0.85rem;color:var(--text-muted);margin:0;">Kelola akun administrator, role hak akses (Super Admin / Admin), serta status aktif pengguna.</p>
+              </div>
+              <button type="button" class="btn btn--sm btn--primary" id="users-add-btn">+ Tambah Pengguna</button>
+            </div>
+
+            <div id="users-view-notice"></div>
+
+            <div class="admin-filter-bar admin-filter-bar--3">
+              <input type="search" class="form-control" id="users-search-input" placeholder="Cari nama, username, atau email..." aria-label="Cari pengguna" />
+              <select class="form-control" id="users-role-filter" aria-label="Filter role pengguna">
+                <option value="">Semua Role</option>
+                <option value="super_admin">Super Admin</option>
+                <option value="admin">Admin</option>
+              </select>
+              <select class="form-control" id="users-status-filter" aria-label="Filter status pengguna">
+                <option value="">Semua Status</option>
+                <option value="active">Aktif</option>
+                <option value="inactive">Nonaktif</option>
+              </select>
+            </div>
+
+            <div class="admin-table-wrap" id="users-table-host"></div>
+          </article>
+        </section>
+
+        <!-- VIEW 7: RIWAYAT AKTIVITAS -->
+        <section class="admin-view" id="view-audit">
+          <article class="admin-panel-card">
+            <div class="admin-panel-card__head">
+              <div>
+                <h2 style="font-size:1.15rem;">Riwayat Aktivitas (Audit Log)</h2>
+                <p style="font-size:0.85rem;color:var(--text-muted);margin:0;">Catatan aktivitas login, upload, pembaruan konten, tindak lanjut pengaduan, dan manajemen pengguna.</p>
+              </div>
+              <button type="button" class="btn btn--sm btn--outline" id="refresh-audit-btn">Muat Ulang</button>
+            </div>
+
+            <div class="admin-filter-bar admin-filter-bar--3">
+              <input type="search" class="form-control" id="audit-search-input" placeholder="Cari admin, target, atau detail aktivitas..." aria-label="Cari audit log" />
+              <select class="form-control" id="audit-action-filter" aria-label="Filter jenis aktivitas">
+                <option value="">Semua Aktivitas</option>
+              </select>
+              <select class="form-control" id="audit-target-filter" aria-label="Filter tipe target">
+                <option value="">Semua Target</option>
+              </select>
+            </div>
+
+            <div class="admin-table-wrap" id="audit-table-host"></div>
+            <div class="admin-pagination" id="audit-pagination"></div>
+          </article>
+        </section>
+
+        <!-- VIEW 8: PENGATURAN ADMINISTRATOR & SITUS -->
+        <section class="admin-view" id="view-settings">
+          <div class="admin-dashboard-split admin-dashboard-split--equal">
+            <article class="admin-panel-card">
+              <div class="admin-panel-card__head">
+                <div>
+                  <h2 style="font-size:1.1rem;">Profil Administrator Saya</h2>
+                  <p style="font-size:0.82rem;color:var(--text-muted);margin:0;">Perbarui nama tampilan dan username akun Anda.</p>
+                </div>
+              </div>
+              <div id="settings-profile-status"></div>
+              <form id="settings-profile-form" class="form-grid" novalidate>
+                <div>
+                  <label class="form-label" for="settings-email">Email Akun</label>
+                  <input type="email" class="form-control" id="settings-email" disabled />
+                </div>
+                <div>
+                  <label class="form-label" for="settings-role">Role Hak Akses</label>
+                  <input type="text" class="form-control" id="settings-role" disabled />
+                </div>
+                <div>
+                  <label class="form-label" for="settings-username">Username *</label>
+                  <input type="text" class="form-control" id="settings-username" required minlength="4" maxlength="32" />
+                </div>
+                <div>
+                  <label class="form-label" for="settings-display-name">Nama Tampilan *</label>
+                  <input type="text" class="form-control" id="settings-display-name" required minlength="3" maxlength="100" />
+                </div>
+                <div>
+                  <button type="submit" class="btn btn--primary" id="settings-profile-save">Simpan Profil</button>
+                </div>
+              </form>
+            </article>
+
+            <article class="admin-panel-card">
+              <div class="admin-panel-card__head">
+                <div>
+                  <h2 style="font-size:1.1rem;">Ubah Kata Sandi (Password)</h2>
+                  <p style="font-size:0.82rem;color:var(--text-muted);margin:0;">Minimal 12 karakter dengan huruf besar, kecil, angka, dan simbol.</p>
+                </div>
+              </div>
+              <div id="settings-password-status"></div>
+              <form id="settings-password-form" class="form-grid" novalidate>
+                <div>
+                  <label class="form-label" for="settings-current-pwd">Password Saat Ini *</label>
+                  <input type="password" class="form-control" id="settings-current-pwd" autocomplete="current-password" required />
+                </div>
+                <div>
+                  <label class="form-label" for="settings-new-pwd">Password Baru *</label>
+                  <input type="password" class="form-control" id="settings-new-pwd" autocomplete="new-password" required minlength="12" />
+                </div>
+                <div>
+                  <label class="form-label" for="settings-confirm-pwd">Konfirmasi Password Baru *</label>
+                  <input type="password" class="form-control" id="settings-confirm-pwd" autocomplete="new-password" required minlength="12" />
+                </div>
+                <div>
+                  <button type="submit" class="btn btn--primary" id="settings-password-save">Perbarui Password</button>
+                </div>
+              </form>
+            </article>
+          </div>
+
+          <article class="admin-panel-card">
+            <div class="admin-panel-card__head">
+              <div>
+                <h2 style="font-size:1.1rem;">Pengaturan Informasi Website Publik</h2>
+                <p style="font-size:0.82rem;color:var(--text-muted);margin:0;">Konfigurasi email resmi, alamat kantor, jam pelayanan, media sosial, dan pengumuman yang tampil di halaman publik.</p>
+              </div>
+              <span class="badge badge--blue" id="settings-site-role-badge">Super Admin</span>
+            </div>
+            <div id="settings-site-status"></div>
+            <form id="settings-site-form" class="form-grid" novalidate>
+              <div id="settings-site-fields" class="form-grid form-grid--2"></div>
+              <div>
+                <button type="submit" class="btn btn--primary" id="settings-site-save">Simpan Pengaturan Website</button>
+              </div>
+            </form>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL: EDIT / KONFIRMASI HAPUS / DETAIL -->
+  <div class="modal-backdrop" id="admin-modal" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 class="modal-title" id="admin-modal-title">Kelola Data</h2>
+        <button type="button" class="icon-btn" id="admin-modal-close" aria-label="Tutup dialog">&times;</button>
+      </div>
+      <div class="modal-body" id="admin-modal-body"></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+  <script src="../assets/js/supabase-config.js"></script>
+  <script src="../assets/js/supabase-client.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="../assets/js/admin-dashboard.js"></script>
+</body>
+</html>

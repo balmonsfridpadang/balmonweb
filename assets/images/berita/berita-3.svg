@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Placeholder Foto Pengukuran Perangkat Telekomunikasi">
+  <rect width="800" height="500" fill="#0F4C81"/>
+  <rect x="220" y="110" width="360" height="230" rx="14" fill="#061326" stroke="#38BDF8" stroke-width="2"/>
+  <polyline points="250,270 300,250 340,280 390,170 430,240 480,190 540,260" fill="none" stroke="#38BDF8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="400" y="445" text-anchor="middle" fill="#E2E8F0" font-family="Segoe UI, sans-serif" font-size="18" font-weight="600">Placeholder Foto Berita 3: Pengukuran Teknis</text>
+</svg>

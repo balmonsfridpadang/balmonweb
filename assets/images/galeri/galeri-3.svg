@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Galeri Sosialisasi Masyarakat">
+  <rect width="800" height="600" fill="#164E87"/>
+  <circle cx="320" cy="240" r="45" fill="#FFFFFF" fill-opacity="0.22"/>
+  <circle cx="480" cy="240" r="45" fill="#FFFFFF" fill-opacity="0.22"/>
+  <rect x="230" y="305" width="340" height="90" rx="16" fill="#FFFFFF" fill-opacity="0.16"/>
+  <text x="400" y="510" text-anchor="middle" fill="#E2E8F0" font-family="Segoe UI, sans-serif" font-size="18" font-weight="600">[Placeholder Foto Galeri 3: Sosialisasi Publik]</text>
+</svg>

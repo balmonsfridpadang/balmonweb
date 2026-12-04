@@ -1,0 +1,12 @@
+# Konfigurasi Supabase CLI untuk Edge Functions Balmon Padang
+# Catatan: verify_jwt = false karena CORS preflight OPTIONS perlu lolos dan verifikasi JWT
+# serta role (admin / super_admin) dilakukan langsung di dalam setiap fungsi.
+
+[functions.laporan-file]
+verify_jwt = false
+
+[functions.contact-submit]
+verify_jwt = false
+
+[functions.admin-users]
+verify_jwt = false

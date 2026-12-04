@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Publikasi — Balai Monitor SFRID Kelas II Padang</title>
+  <meta name="description" content="Pusat publikasi resmi Balai Monitor SFRID Kelas II Padang: Berita dan Informasi, Galeri Kegiatan, Laporan Kinerja, serta Regulasi." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/tokens.css" />
+  <link rel="stylesheet" href="assets/css/base.css" />
+  <link rel="stylesheet" href="assets/css/layout.css" />
+  <link rel="stylesheet" href="assets/css/pages.css" />
+</head>
+<body data-page="publikasi">
+  <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
+
+  <div class="page-loader" id="page-loader" aria-hidden="true">
+    <div class="page-loader__ring"></div>
+    <span class="page-loader__text">Balmon Kelas II Padang</span>
+  </div>
+
+  <div id="site-header-mount"></div>
+
+  <main id="main-content">
+    <section class="page-hero">
+      <div class="container page-hero__inner">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Beranda</a>
+          <span class="breadcrumb__sep">/</span>
+          <span class="breadcrumb__current">Publikasi</span>
+        </nav>
+        <h1 class="page-hero__title">Pusat Publikasi &amp; Dokumentasi</h1>
+        <p class="page-hero__desc">
+          Akses berita dan informasi resmi Instagram @balmonsfrid_padang, dokumentasi galeri kegiatan, arsip laporan kinerja tahunan, serta dokumen regulasi telekomunikasi.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="filter-toolbar">
+          <div class="tabs-row" role="tablist" aria-label="Kategori Publikasi">
+            <button type="button" class="tab-btn is-active" data-pub-tab="berita">Berita &amp; Informasi</button>
+            <button type="button" class="tab-btn" data-pub-tab="galeri">Galeri Kegiatan</button>
+            <button type="button" class="tab-btn" data-pub-tab="laporan">Laporan Kinerja</button>
+            <button type="button" class="tab-btn" data-pub-tab="regulasi">Regulasi</button>
+          </div>
+
+          <div class="filter-controls" id="pub-filter-controls">
+            <input type="search" class="form-control" id="pub-search-input" placeholder="Cari judul atau kata kunci publikasi..." aria-label="Cari publikasi" />
+            <select class="form-control" id="pub-category-select" aria-label="Filter kategori">
+              <option value="">Semua Kategori</option>
+            </select>
+            <select class="form-control" id="pub-year-select" aria-label="Filter tahun">
+              <option value="">Semua Tahun</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="ig-elfsight-card" id="pub-berita-elfsight-panel">
+          <div class="ig-elfsight-card__head">
+            <div>
+              <h2 style="font-size:1.35rem;margin-bottom:0.35rem;">Berita dan Informasi</h2>
+              <p style="color:var(--text-muted);font-size:0.94rem;margin:0;">
+                Publikasi kegiatan pengawasan spektrum frekuensi radio, sosialisasi, dan layanan informasi resmi Balai Monitor SFRID Kelas II Padang melalui akun Instagram @balmonsfrid_padang.
+              </p>
+            </div>
+            <a
+              class="btn btn--instagram btn--sm"
+              href="https://www.instagram.com/balmonsfrid_padang/"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-social-deeplink="instagram://user?username=balmonsfrid_padang"
+              data-social-fallback="https://www.instagram.com/balmonsfrid_padang/"
+            >
+              <span>Kunjungi Instagram Resmi</span>
+            </a>
+          </div>
+          <div class="ig-elfsight-widget-area">
+            <!-- Elfsight Instagram Feed | Untitled Instagram Feed -->
+            <div class="elfsight-app-89d5aead-4943-41ab-afec-1c4d314de665" data-elfsight-app-lazy></div>
+          </div>
+        </div>
+
+        <div id="publikasi-content-host"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer-mount"></div>
+  <div id="floating-ui-mount"></div>
+
+  <script src="https://elfsightcdn.com/platform.js" async></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+  <script src="assets/js/supabase-config.js"></script>
+  <script src="assets/js/supabase-client.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/reports-store.js"></script>
+  <script src="assets/js/publikasi.js"></script>
+</body>
+</html>

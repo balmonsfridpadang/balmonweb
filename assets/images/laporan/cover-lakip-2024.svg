@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" role="img" aria-label="Cover Laporan Kinerja Tahun 2024">
+  <rect width="300" height="400" fill="#112D52"/>
+  <rect x="0" y="0" width="16" height="400" fill="#0EA5E9"/>
+  <rect x="36" y="40" width="228" height="4" fill="#F59E0B"/>
+  <text x="36" y="88" fill="#F59E0B" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700">LAPORAN KINERJA</text>
+  <text x="36" y="138" fill="#FFFFFF" font-family="Segoe UI, sans-serif" font-size="42" font-weight="800">2024</text>
+  <text x="36" y="185" fill="#CBD5E1" font-family="Segoe UI, sans-serif" font-size="12">Balai Monitoring SFR &amp;</text>
+  <text x="36" y="203" fill="#CBD5E1" font-family="Segoe UI, sans-serif" font-size="12">Infrastruktur Digital</text>
+  <text x="36" y="221" fill="#CBD5E1" font-family="Segoe UI, sans-serif" font-size="12">Kelas II Padang</text>
+  <rect x="36" y="325" width="120" height="32" rx="6" fill="#0EA5E9"/>
+  <text x="96" y="346" text-anchor="middle" fill="#FFFFFF" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700">DOKUMEN PDF</text>
+</svg>

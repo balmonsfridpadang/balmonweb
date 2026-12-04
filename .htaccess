@@ -1,0 +1,27 @@
+# Perlindungan file konfigurasi, database, dan folder privat pada Apache / PHP Hosting
+Options -Indexes
+
+<FilesMatch "^(\.env|\.env\.example|\.gitignore|server\.js|composer\.(json|lock)|package(-lock)?\.json)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+<FilesMatch "\.(sql|sqlite|sqlite3|db|db-wal|db-shm|log)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^(config|database|backend|scripts|storage_private|storage|backups)/ - [F,L]
+</IfModule>

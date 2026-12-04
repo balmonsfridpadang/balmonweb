@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Galeri Kegiatan Pegawai">
+  <rect width="800" height="600" fill="#1E3A5F"/>
+  <rect x="180" y="140" width="440" height="260" rx="18" fill="#0B1F3A" stroke="#94A3B8" stroke-opacity="0.35"/>
+  <circle cx="400" cy="270" r="55" fill="#38BDF8" fill-opacity="0.25"/>
+  <text x="400" y="510" text-anchor="middle" fill="#E2E8F0" font-family="Segoe UI, sans-serif" font-size="18" font-weight="600">[Placeholder Foto Galeri 4: Kegiatan Pegawai]</text>
+</svg>

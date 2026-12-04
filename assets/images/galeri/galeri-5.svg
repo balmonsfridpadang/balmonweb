@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Galeri Infrastruktur Telekomunikasi">
+  <rect width="800" height="600" fill="#0A2540"/>
+  <line x1="400" y1="110" x2="320" y2="410" stroke="#94A3B8" stroke-width="5"/>
+  <line x1="400" y1="110" x2="480" y2="410" stroke="#94A3B8" stroke-width="5"/>
+  <line x1="345" y1="310" x2="455" y2="310" stroke="#94A3B8" stroke-width="4"/>
+  <circle cx="400" cy="110" r="14" fill="#38BDF8"/>
+  <text x="400" y="510" text-anchor="middle" fill="#E2E8F0" font-family="Segoe UI, sans-serif" font-size="18" font-weight="600">[Placeholder Foto Galeri 5: Infrastruktur Telekomunikasi]</text>
+</svg>

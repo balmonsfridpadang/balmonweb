@@ -1,0 +1,9 @@
+{
+  "name": "balmon/padang-web",
+  "description": "Website Resmi Balai Monitor SFRID Kelas II Padang",
+  "type": "project",
+  "require": {
+    "php": ">=8.0",
+    "phpmailer/phpmailer": "^6.9"
+  }
+}

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Galeri Pelaksanaan UNAR">
+  <rect width="800" height="600" fill="#0F4C81"/>
+  <rect x="220" y="160" width="360" height="220" rx="14" fill="#FFFFFF" fill-opacity="0.14"/>
+  <rect x="260" y="210" width="280" height="28" rx="6" fill="#38BDF8" fill-opacity="0.4"/>
+  <rect x="260" y="260" width="200" height="24" rx="6" fill="#FFFFFF" fill-opacity="0.25"/>
+  <text x="400" y="510" text-anchor="middle" fill="#E2E8F0" font-family="Segoe UI, sans-serif" font-size="18" font-weight="600">[Placeholder Foto Galeri 6: Ujian Negara Amatir Radio]</text>
+</svg>

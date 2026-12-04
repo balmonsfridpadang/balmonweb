@@ -1,0 +1,165 @@
+name: Deploy Balmon Padang Website ke GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build & Stage Frontend Statis
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Stage hanya file frontend publik ke _site
+        run: |
+          rm -rf _site
+          mkdir -p _site
+          cp index.html profil.html layanan.html publikasi.html kontak.html berita-detail.html _site/
+          cp -r admin _site/admin
+          cp -r assets _site/assets
+          touch _site/.nojekyll
+
+      - name: Suntikkan konfigurasi publik Supabase & opsional Custom Domain
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          USE_EDGE_FILE_PROXY: ${{ vars.USE_EDGE_FILE_PROXY }}
+          CUSTOM_DOMAIN: ${{ vars.CUSTOM_DOMAIN }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const url = (process.env.SUPABASE_URL || "").trim().replace(/\/+$/, "");
+            const anonKey = (process.env.SUPABASE_ANON_KEY || "").trim();
+            const useEdge = String(process.env.USE_EDGE_FILE_PROXY || "").toLowerCase() === "true";
+
+            if (!url || !anonKey) {
+              console.log("::warning::Secrets SUPABASE_URL atau SUPABASE_ANON_KEY belum diatur di GitHub Repository Settings -> Secrets and variables -> Actions.");
+            }
+
+            const configContent = [
+              "// Generated automatically by GitHub Actions during Pages build.",
+              "// ONLY public Supabase URL and anon/publishable key are allowed here.",
+              "window.BALMON_SUPABASE_CONFIG = Object.freeze({",
+              "  url: " + JSON.stringify(url) + ",",
+              "  anonKey: " + JSON.stringify(anonKey) + ",",
+              "  bucket: \"laporan-kinerja\",",
+              "  mediaBucket: \"media-publik\",",
+              "  useEdgeFileProxy: " + JSON.stringify(useEdge) + ",",
+              "  contactFunctionName: \"contact-submit\",",
+              "  usersFunctionName: \"admin-users\"",
+              "});",
+              ""
+            ].join("\n");
+
+            fs.writeFileSync("_site/assets/js/supabase-config.js", configContent, "utf8");
+
+            const customDomain = (process.env.CUSTOM_DOMAIN || "").trim();
+            if (customDomain) {
+              fs.writeFileSync("_site/CNAME", customDomain + "\n", "utf8");
+              console.log("CNAME file generated for custom domain:", customDomain);
+            }
+          '
+
+      - name: Verifikasi keamanan artifact sebelum deploy Pages
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+
+            const requiredPaths = [
+              "_site/index.html",
+              "_site/profil.html",
+              "_site/layanan.html",
+              "_site/publikasi.html",
+              "_site/kontak.html",
+              "_site/berita-detail.html",
+              "_site/admin/login.html",
+              "_site/admin/dashboard.html",
+              "_site/assets/js/supabase-config.js",
+              "_site/.nojekyll"
+            ];
+            for (const p of requiredPaths) {
+              if (!fs.existsSync(p)) {
+                throw new Error("File frontend wajib hilang dari _site: " + p);
+              }
+            }
+
+            const forbiddenPaths = [
+              "_site/server.js",
+              "_site/package.json",
+              "_site/package-lock.json",
+              "_site/composer.json",
+              "_site/composer.lock",
+              "_site/.env",
+              "_site/.env.example",
+              "_site/backend",
+              "_site/api",
+              "_site/config",
+              "_site/database",
+              "_site/docs",
+              "_site/scripts",
+              "_site/storage",
+              "_site/storage_private",
+              "_site/supabase",
+              "_site/vendor"
+            ];
+            for (const p of forbiddenPaths) {
+              if (fs.existsSync(p)) {
+                throw new Error("SECURITY BLOCK: File/folder sensitif tidak boleh masuk GitHub Pages: " + p);
+              }
+            }
+
+            const scanDir = (dir) => {
+              for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+                const full = path.join(dir, entry.name);
+                if (entry.isDirectory()) {
+                  scanDir(full);
+                } else if (/\.(html|js|css|json|txt)$/i.test(entry.name)) {
+                  const text = fs.readFileSync(full, "utf8");
+                  if (/service_role|SUPABASE_SERVICE_ROLE_KEY/i.test(text)) {
+                    throw new Error("SECURITY BLOCK: Ditemukan referensi kunci rahasia backend di output Pages: " + full);
+                  }
+                }
+              }
+            };
+            scanDir("_site");
+            console.log("Security check _site passed: hanya file frontend bersih yang akan di-deploy.");
+          '
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./_site
+
+  deploy:
+    name: Deploy ke GitHub Pages
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy ke GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

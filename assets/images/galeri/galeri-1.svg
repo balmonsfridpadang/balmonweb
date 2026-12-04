@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" role="img" aria-label="Galeri Kegiatan Monitoring">
+  <rect width="900" height="600" fill="#0B1F3A"/>
+  <circle cx="450" cy="260" r="110" fill="none" stroke="#38BDF8" stroke-opacity="0.4" stroke-width="3"/>
+  <circle cx="450" cy="260" r="65" fill="none" stroke="#38BDF8" stroke-width="3"/>
+  <circle cx="450" cy="260" r="16" fill="#38BDF8"/>
+  <text x="450" y="510" text-anchor="middle" fill="#CBD5E1" font-family="Segoe UI, sans-serif" font-size="20" font-weight="600">[Placeholder Foto Galeri 1: Monitoring Stasiun Tetap &amp; Bergerak]</text>
+</svg>

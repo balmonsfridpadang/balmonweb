@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kontak &amp; Pengaduan — Balai Monitor SFRID Kelas II Padang</title>
+  <meta name="description" content="Hubungi Balai Monitor SFRID Kelas II Padang melalui email resmi upt_padang@postel.go.id untuk informasi layanan, konsultasi, dan pengaduan resmi." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/tokens.css" />
+  <link rel="stylesheet" href="assets/css/base.css" />
+  <link rel="stylesheet" href="assets/css/layout.css" />
+  <link rel="stylesheet" href="assets/css/pages.css" />
+</head>
+<body data-page="kontak">
+  <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
+
+  <div class="page-loader" id="page-loader" aria-hidden="true">
+    <div class="page-loader__ring"></div>
+    <span class="page-loader__text">Balmon Kelas II Padang</span>
+  </div>
+
+  <div id="site-header-mount"></div>
+
+  <main id="main-content">
+    <section class="page-hero">
+      <div class="container page-hero__inner">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Beranda</a>
+          <span class="breadcrumb__sep">/</span>
+          <span class="breadcrumb__current">Kontak &amp; Pengaduan</span>
+        </nav>
+        <h1 class="page-hero__title">Kontak &amp; Layanan Pengaduan</h1>
+        <p class="page-hero__desc">
+          Sampaikan pertanyaan layanan, permohonan informasi publik, maupun laporan gangguan spektrum frekuensi radio melalui kanal resmi instansi.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="contact-grid">
+          <div>
+            <span class="section-eyebrow">Informasi Kantor</span>
+            <h2 class="section-title" style="font-size:1.75rem;">Saluran Komunikasi Resmi</h2>
+            <p style="color:var(--text-muted);margin-bottom:1.5rem;">
+              Gunakan saluran komunikasi resmi Balai Monitor SFRID Kelas II Padang untuk konsultasi layanan maupun penyampaian laporan gangguan spektrum frekuensi radio.
+            </p>
+            <div class="list-stack" id="contact-info-list"></div>
+
+            <div class="info-box info-box--navy" style="margin-top:1.5rem;">
+              <h3 style="margin-bottom:0.5rem;">Kanal Pengaduan Nasional SP4N-LAPOR!</h3>
+              <p style="color:var(--color-slate-300);font-size:0.92rem;margin-bottom:1rem;">
+                Gunakan portal SP4N-LAPOR! untuk penyampaian aspirasi dan pengaduan pelayanan publik yang terintegrasi secara nasional.
+              </p>
+              <a class="btn btn--accent btn--sm" href="https://www.lapor.go.id" target="_blank" rel="noopener noreferrer">Akses SP4N-LAPOR!</a>
+            </div>
+          </div>
+
+          <div class="info-box">
+            <h2 style="font-size:1.35rem;margin-bottom:0.5rem;">Formulir Pesan &amp; Konsultasi</h2>
+            <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:1.25rem;">
+              Silakan isi formulir berikut untuk menyampaikan pertanyaan atau permohonan informasi awal.
+            </p>
+            <div id="contact-form-status" class="contact-form-status" role="status" aria-live="polite"></div>
+
+            <form id="contact-form" class="form-grid" novalidate>
+              <div class="contact-honeypot" aria-hidden="true">
+                <label for="contact-website-url">Jangan isi kolom ini</label>
+                <input id="contact-website-url" name="website_url" type="text" tabindex="-1" autocomplete="off" />
+              </div>
+
+              <div class="form-grid form-grid--2">
+                <div>
+                  <label class="form-label" for="contact-nama">Nama Lengkap *</label>
+                  <input class="form-control" id="contact-nama" name="nama" type="text" maxlength="120" placeholder="Masukkan nama lengkap" required />
+                </div>
+                <div>
+                  <label class="form-label" for="contact-instansi">Instansi / Organisasi</label>
+                  <input class="form-control" id="contact-instansi" name="instansi" type="text" maxlength="150" placeholder="Opsional" />
+                </div>
+              </div>
+
+              <div class="form-grid form-grid--2">
+                <div>
+                  <label class="form-label" for="contact-email">Email / Kontak Balasan *</label>
+                  <input class="form-control" id="contact-email" name="email" type="text" maxlength="160" placeholder="nama@domain.com / No. HP" required />
+                </div>
+                <div>
+                  <label class="form-label" for="contact-telepon">Nomor Telepon / WhatsApp</label>
+                  <input class="form-control" id="contact-telepon" name="telepon" type="tel" maxlength="30" placeholder="Opsional (contoh: 08xxxxxxxxxx)" />
+                </div>
+              </div>
+
+              <div>
+                <label class="form-label" for="contact-topik">Topik Layanan</label>
+                <select class="form-control" id="contact-topik" name="topik">
+                  <option value="Perizinan Spektrum Frekuensi Radio">Perizinan Spektrum Frekuensi Radio</option>
+                  <option value="Penanganan Gangguan Frekuensi Radio">Penanganan Gangguan Frekuensi Radio</option>
+                  <option value="Konsultasi dan Informasi">Konsultasi dan Informasi</option>
+                  <option value="Sertifikasi Operator Radio">Sertifikasi Operator Radio</option>
+                  <option value="Ujian Negara Amatir Radio (UNAR)">Ujian Negara Amatir Radio (UNAR)</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="form-label" for="contact-pesan">Uraian Pesan / Pertanyaan (Opsional)</label>
+                <textarea class="form-control" id="contact-pesan" name="pesan" maxlength="3000" placeholder="Tuliskan pertanyaan atau detail laporan Anda apabila ada (opsional)..."></textarea>
+              </div>
+
+              <div>
+                <button type="submit" class="btn btn--primary" id="contact-submit-btn">
+                  <span class="btn-spinner" aria-hidden="true"></span>
+                  <span class="btn-label">Kirim Pesan</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <article class="work-area-card" style="margin-top:2rem;">
+          <div class="work-area-card__head">
+            <div>
+              <span class="badge badge--blue" style="margin-bottom:0.35rem;">Peta Wilayah Kerja</span>
+              <h3 class="work-area-card__title">Wilayah Kerja Provinsi Sumatera Barat</h3>
+            </div>
+            <a
+              class="btn btn--primary btn--sm"
+              id="kontak-open-gmaps-btn"
+              href="https://www.google.com/maps/search/?api=1&query=Provinsi+Sumatera+Barat+Indonesia"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span>Buka di Google Maps</span>
+            </a>
+          </div>
+          <div class="work-map-wrap" id="kontak-map-frame-host"></div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer-mount"></div>
+  <div id="floating-ui-mount"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+  <script src="assets/js/supabase-config.js"></script>
+  <script src="assets/js/supabase-client.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/pages.js"></script>
+</body>
+</html>

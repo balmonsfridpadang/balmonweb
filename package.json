@@ -1,0 +1,19 @@
+{
+  "name": "balmon-web",
+  "version": "2.0.0",
+  "description": "Website Resmi & Portal Dashboard Administrator Balai Monitor SFRID Kelas II Padang",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "verify": "node scripts/verify-project.js",
+    "create-admin": "node scripts/create-supabase-admin.js",
+    "migrate:dry": "node scripts/migrate-sqlite-to-supabase.js --dry-run",
+    "migrate:supabase": "node scripts/migrate-sqlite-to-supabase.js"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "devDependencies": {
+    "supabase": "^3.4.0"
+  }
+}

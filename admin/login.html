@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login Administrator — Balai Monitor SFRID Kelas II Padang</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/tokens.css" />
+  <link rel="stylesheet" href="../assets/css/base.css" />
+  <link rel="stylesheet" href="../assets/css/layout.css" />
+  <link rel="stylesheet" href="../assets/css/pages.css" />
+  <link rel="stylesheet" href="../assets/css/admin.css" />
+</head>
+<body class="admin-body">
+  <main class="admin-login-page">
+    <section class="admin-login-card" aria-labelledby="admin-login-heading">
+      <div class="admin-login-brand">
+        <img class="admin-login-logo" src="../assets/images/logo/logo-balmon.png" alt="Logo Balai Monitor SFRID Kelas II Padang" />
+        <div>
+          <h1 class="admin-login-title" id="admin-login-heading">Administrator Balmon SFRID Kelas II Padang</h1>
+          <p class="admin-login-sub">Portal Pengelolaan Dokumen Laporan Kinerja Resmi</p>
+        </div>
+      </div>
+
+      <div class="admin-alert admin-alert--warning" id="admin-setup-notice" role="status"></div>
+      <div class="admin-alert admin-alert--error" id="admin-login-error" role="alert"></div>
+      <div class="admin-alert admin-alert--success" id="admin-login-success" role="status"></div>
+
+      <form class="admin-form" id="admin-login-form" novalidate>
+        <div>
+          <label class="form-label" for="admin-username">Email Administrator</label>
+          <input
+            type="email"
+            class="form-control"
+            id="admin-username"
+            name="email"
+            autocomplete="email"
+            placeholder="Masukkan email administrator"
+            required
+          />
+        </div>
+
+        <div>
+          <label class="form-label" for="admin-password">Password</label>
+          <div class="password-field-wrap">
+            <input
+              type="password"
+              class="form-control"
+              id="admin-password"
+              name="password"
+              autocomplete="current-password"
+              placeholder="Masukkan password"
+              required
+            />
+            <button
+              type="button"
+              class="password-toggle-btn"
+              id="toggle-password-btn"
+              aria-label="Tampilkan password"
+              aria-pressed="false"
+              title="Tampilkan / Sembunyikan Password"
+            >
+              <svg class="icon" id="eye-icon-open" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              <svg class="icon" id="eye-icon-closed" viewBox="0 0 24 24" aria-hidden="true" hidden>
+                <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/>
+                <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/>
+                <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/>
+                <line x1="2" x2="22" y1="2" y2="22"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn--primary btn--lg" id="admin-login-submit" style="width:100%;">
+          <span class="btn-spinner" aria-hidden="true"></span>
+          <span class="btn-label">Login</span>
+        </button>
+      </form>
+
+      <div class="admin-login-footer">
+        <a href="../index.html">&larr; Kembali ke Website Utama</a>
+        <span>Akses Khusus Pengelola</span>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+  <script src="../assets/js/supabase-config.js"></script>
+  <script src="../assets/js/supabase-client.js"></script>
+  <script src="../assets/js/admin-login.js"></script>
+</body>
+</html>

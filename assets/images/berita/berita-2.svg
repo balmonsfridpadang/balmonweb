@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Placeholder Foto Sosialisasi Layanan Spektrum">
+  <rect width="800" height="500" fill="#112D52"/>
+  <rect x="180" y="100" width="440" height="260" rx="18" fill="#193E6E" stroke="#38BDF8" stroke-opacity="0.4" stroke-width="2"/>
+  <circle cx="290" cy="210" r="42" fill="#38BDF8" fill-opacity="0.25"/>
+  <rect x="360" y="180" width="200" height="22" rx="6" fill="#E2E8F0" fill-opacity="0.4"/>
+  <rect x="360" y="218" width="150" height="16" rx="5" fill="#E2E8F0" fill-opacity="0.25"/>
+  <text x="400" y="445" text-anchor="middle" fill="#CBD5E1" font-family="Segoe UI, sans-serif" font-size="18" font-weight="600">Placeholder Foto Berita 2: Sosialisasi &amp; Asistensi</text>
+</svg>

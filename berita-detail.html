@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Detail Berita — Balai Monitor SFRID Kelas II Padang</title>
+  <meta name="description" content="Detail artikel berita dan informasi resmi Balai Monitor SFRID Kelas II Padang." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/tokens.css" />
+  <link rel="stylesheet" href="assets/css/base.css" />
+  <link rel="stylesheet" href="assets/css/layout.css" />
+  <link rel="stylesheet" href="assets/css/pages.css" />
+</head>
+<body data-page="publikasi">
+  <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
+
+  <div class="page-loader" id="page-loader" aria-hidden="true">
+    <div class="page-loader__ring"></div>
+    <span class="page-loader__text">Balmon Kelas II Padang</span>
+  </div>
+
+  <div id="site-header-mount"></div>
+
+  <main id="main-content">
+    <section class="page-hero">
+      <div class="container page-hero__inner">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Beranda</a>
+          <span class="breadcrumb__sep">/</span>
+          <a href="publikasi.html?tab=berita">Berita &amp; Informasi</a>
+          <span class="breadcrumb__sep">/</span>
+          <span class="breadcrumb__current" id="article-breadcrumb-title">Detail Berita</span>
+        </nav>
+        <p class="page-hero__desc" style="margin:0;">Publikasi Resmi Balai Monitor SFRID Kelas II Padang</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container article-layout">
+        <article id="article-detail-host"></article>
+
+        <aside>
+          <div class="info-box">
+            <h2 style="font-size:1.125rem;margin-bottom:1rem;">Berita Lainnya</h2>
+            <div class="search-results" id="related-news-host"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer-mount"></div>
+  <div id="floating-ui-mount"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+  <script src="assets/js/supabase-config.js"></script>
+  <script src="assets/js/supabase-client.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/publikasi.js"></script>
+</body>
+</html>

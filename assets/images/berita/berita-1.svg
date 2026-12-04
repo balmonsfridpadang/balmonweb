@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Placeholder Foto Monitoring Frekuensi Radio">
+  <rect width="800" height="500" fill="#0B1F3A"/>
+  <path d="M0 320 Q 200 180 400 320 T 800 320" fill="none" stroke="#38BDF8" stroke-width="4" opacity="0.7"/>
+  <path d="M0 360 Q 200 220 400 360 T 800 360" fill="none" stroke="#1D6FD8" stroke-width="3" opacity="0.6"/>
+  <circle cx="400" cy="210" r="48" fill="none" stroke="#38BDF8" stroke-width="3"/>
+  <circle cx="400" cy="210" r="14" fill="#38BDF8"/>
+  <text x="400" y="445" text-anchor="middle" fill="#CBD5E1" font-family="Segoe UI, sans-serif" font-size="18" font-weight="600">Placeholder Foto Berita 1: Monitoring Spektrum</text>
+</svg>

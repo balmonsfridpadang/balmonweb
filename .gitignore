@@ -1,0 +1,39 @@
+# Dependencies & Build Output
+node_modules/
+vendor/
+_site/
+
+# Environment & Secrets (Jangan unggah ke repository publik)
+.env
+.env.*
+!.env.example
+
+# Database & Private Uploaded Documents
+storage_private/
+storage/
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
+
+# Build & Test Output
+dist/
+build/
+coverage/
+
+# Private Keys & Certificates
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Backup Files
+*.bak
+*.backup
+*.old
