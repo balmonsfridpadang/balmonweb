@@ -9,7 +9,12 @@
 function getSupabaseEnv() {
   const url = String(process.env.SUPABASE_URL || "").trim().replace(/\/+$/, "");
   const anonKey = String(process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY || "").trim();
-  const serviceRoleKey = String(process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
+  const serviceRoleKey = String(
+  process.env.BALMON_SERVICE_ROLE_KEY ||
+  process.env.SUPABASE_SECRET_KEY ||
+  process.env.SUPABASE_SERVICE_ROLE_KEY ||
+  ""
+).trim();
   const useEdgeFileProxy = String(process.env.USE_EDGE_FILE_PROXY || "false").toLowerCase() === "true";
 
   const validUrl = /^https?:\/\//i.test(url) && !url.includes("PROJECT_REF");

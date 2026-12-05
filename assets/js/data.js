@@ -68,30 +68,28 @@ window.BALMON_DATA = {
     "assets/images/hero/hero-5.jpg"
   ],
 
+  // Daftar foto untuk Card Slider / Carousel Foto di Hero Beranda.
+  // Cukup tambah, hapus, atau ganti path file JPG di bawah ini tanpa mengubah kode program lainnya.
   heroSlides: [
     {
-      tag: "Informasi Resmi",
-      title: "Pengawasan & Penertiban Spektrum Frekuensi Radio",
-      desc: "Menjaga ketertiban penggunaan spektrum frekuensi radio dan bebas interferensi di wilayah kerja Sumatera Barat.",
-      image: "assets/images/hero/banner-monitoring.JPG",
-      linkText: "Lihat Layanan Monitoring",
-      linkUrl: "layanan.html#penanganan-gangguan"
+      image: "assets/images/slider/slider-1.jpg",
+      alt: "Gedung Kantor Balai Monitor SFRID Kelas II Padang"
     },
     {
-      tag: "Pelayanan Publik",
-      title: "Ujian Negara Amatir Radio (UNAR) & Sertifikasi Operator",
-      desc: "Informasi jadwal pelaksanaan ujian, persyaratan administrasi, dan fasilitasi sertifikasi operator radio resmi.",
-      image: "assets/images/hero/banner-unar.jpeg",
-      linkText: "Pelajari Prosedur UNAR",
-      linkUrl: "layanan.html#unar"
+      image: "assets/images/slider/slider-2.jpg",
+      alt: "Pegawai Balai Monitor SFRID Kelas II Padang"
     },
     {
-      tag: "Keterbukaan Informasi",
-      title: "Asistensi Perizinan SFR & Layanan Konsultasi Terpadu",
-      desc: "Pendampingan teknis dan informasi regulasi penggunaan spektrum frekuensi radio serta standar perangkat telekomunikasi.",
-      image: "assets/images/hero/gedung-balmon-padang.jpeg",
-      linkText: "Hubungi Layanan Konsultasi",
-      linkUrl: "layanan.html#konsultasi-informasi"
+      image: "assets/images/slider/slider-3.jpg",
+      alt: "Tim lapangan Balai Monitor SFRID Kelas II Padang"
+    },
+    {
+      image: "assets/images/slider/slider-4.jpg",
+      alt: "Rapat koordinasi Balai Monitor SFRID Kelas II Padang"
+    },
+    {
+      image: "assets/images/slider/slider-5.jpg",
+      alt: "Kegiatan asistensi dan pelayanan publik Balai Monitor SFRID Kelas II Padang"
     }
   ],
 
@@ -101,7 +99,7 @@ window.BALMON_DATA = {
       icon: "radio",
       title: "Asistensi Perizinan SFR & Layanan Konsultasi Terpadu",
       shortDesc: "Pendampingan teknis pengajuan Izin Stasiun Radio (ISR), informasi regulasi spektrum frekuensi radio, serta konsultasi standar perangkat telekomunikasi.",
-      image: "assets/images/hero/gedung-balmon-padang.jpeg",
+      image: "assets/images/layanan/asistensi-perizinan-konsultasi.jpg",
       imagePosition: "center center",
       linkUrl: "layanan.html#perizinan-sfr"
     },
@@ -240,51 +238,43 @@ window.BALMON_DATA = {
   gallery: [
     {
       id: "galeri-1",
-      title: "Operasional Monitoring Spektrum Frekuensi Radio",
+      title: "Monitoring Stasiun Tetap & Bergerak",
       category: "Monitoring",
       year: "2026",
-      image: "assets/images/galeri/galeri-1.svg",
-      caption: "Dokumentasi ilustrasi kegiatan pemantauan sinyal menggunakan stasiun pemantau frekuensi radio."
+      image: "assets/images/galeri/galeri-1-monitoring.jpg",
+      caption: "Dokumentasi kegiatan monitoring spektrum frekuensi radio menggunakan stasiun pemantau tetap dan bergerak."
     },
     {
       id: "galeri-2",
-      title: "Pengukuran Parameter Teknis Perangkat",
+      title: "Pengukuran Perangkat",
       category: "Pengukuran",
       year: "2026",
-      image: "assets/images/galeri/galeri-2.svg",
-      caption: "Dokumentasi ilustrasi pengujian dan inspeksi parameter teknis perangkat telekomunikasi."
+      image: "assets/images/galeri/galeri-2-pengukuran.jpg",
+      caption: "Dokumentasi pengujian dan pengukuran parameter teknis perangkat telekomunikasi di lapangan."
     },
     {
       id: "galeri-3",
-      title: "Sosialisasi Regulasi Telekomunikasi",
+      title: "Sosialisasi Publik",
       category: "Sosialisasi",
       year: "2026",
-      image: "assets/images/galeri/galeri-3.svg",
-      caption: "Dokumentasi ilustrasi sosialisasi penggunaan spektrum frekuensi radio kepada masyarakat."
+      image: "assets/images/galeri/galeri-3-sosialisasi.jpg",
+      caption: "Dokumentasi kegiatan sosialisasi publik penggunaan spektrum frekuensi radio dan layanan telekomunikasi."
     },
     {
       id: "galeri-4",
-      title: "Kegiatan Internal & Pembinaan Pegawai",
+      title: "Kegiatan Pegawai",
       category: "Kegiatan Pegawai",
-      year: "2025",
-      image: "assets/images/galeri/galeri-4.svg",
-      caption: "Dokumentasi ilustrasi rapat koordinasi dan kegiatan pegawai Balmon SFRID Kelas II Padang."
+      year: "2026",
+      image: "assets/images/galeri/galeri-4-kegiatan-pegawai.jpg",
+      caption: "Dokumentasi kegiatan internal dan pembinaan pegawai Balai Monitor SFRID Kelas II Padang."
     },
     {
       id: "galeri-5",
-      title: "Pemeriksaan Infrastruktur Menara Telekomunikasi",
+      title: "Infrastruktur Telekomunikasi",
       category: "Infrastruktur",
-      year: "2025",
-      image: "assets/images/galeri/galeri-5.svg",
-      caption: "Dokumentasi ilustrasi peninjauan infrastruktur dan stasiun pemancar radio."
-    },
-    {
-      id: "galeri-6",
-      title: "Pelaksanaan Ujian Negara Amatir Radio",
-      category: "Layanan Publik",
       year: "2026",
-      image: "assets/images/galeri/galeri-6.svg",
-      caption: "Dokumentasi ilustrasi pelaksanaan UNAR bagi calon amatir radio di wilayah kerja."
+      image: "assets/images/galeri/galeri-5-infrastruktur.jpg",
+      caption: "Dokumentasi infrastruktur dan menara pemantau spektrum frekuensi radio Balai Monitor SFRID Kelas II Padang."
     }
   ],
 

@@ -173,7 +173,13 @@
           return;
         }
 
-        await client.rpc("record_admin_auth_event", { p_action: "LOGIN_SUCCESS" }).catch(() => {});
+       try {
+  await client.rpc("record_admin_auth_event", {
+    p_action: "LOGIN_SUCCESS"
+  });
+} catch (rpcError) {
+  console.warn("[BALMON AUDIT] Gagal mencatat aktivitas login:", rpcError);
+}
         showSuccess("Login berhasil. Mengalihkan ke Dashboard Administrator...");
         window.location.replace("dashboard.html");
       } catch (err) {

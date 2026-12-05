@@ -7,8 +7,8 @@
    ========================================================================== */
 
 window.BALMON_SUPABASE_CONFIG = {
-  url: "",
-  anonKey: "",
+  url: "https://jfhaddhkhvgbtcvqwkpx.supabase.co",
+  anonKey: "sb_publishable_a6O6rGz1mZQwUYmB5pWpfQ_KNeGkBNS",
   bucket: "laporan-kinerja",
   mediaBucket: "media-publik",
   // Set true setelah men-deploy Edge Function `laporan-file` di Supabase

@@ -59,6 +59,7 @@ CREATE INDEX IF NOT EXISTS idx_laporan_periode
 
 -- Perbarui view publik aman agar menyertakan periode, kategori, storage_bucket, file_url
 -- Tetap tidak mengekspos uploaded_by, uploaded_by_username, atau file_sha256
+DROP VIEW IF EXISTS public.publikasi_laporan;
 CREATE OR REPLACE VIEW public.publikasi_laporan
 WITH (security_invoker = true) AS
 SELECT

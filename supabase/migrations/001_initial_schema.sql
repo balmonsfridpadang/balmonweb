@@ -128,6 +128,7 @@ CREATE POLICY "Admin menghapus laporan"
   USING (public.is_active_admin());
 
 -- View publik aman untuk informasi publikasi
+DROP VIEW IF EXISTS public.publikasi_laporan;
 CREATE OR REPLACE VIEW public.publikasi_laporan
 WITH (security_invoker = true) AS
 SELECT

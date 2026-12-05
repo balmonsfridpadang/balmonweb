@@ -694,7 +694,7 @@
             },
             body: JSON.stringify(payload)
           });
-          if (res.status !== 404 && res.status < 500) {
+          if (res.status !== 401 && res.status !== 403 && res.status !== 404 && res.status < 500) {
             const contentType = res.headers.get("content-type") || "";
             const data = contentType.includes("application/json") ? await res.json().catch(() => ({})) : {};
             return { res, data };

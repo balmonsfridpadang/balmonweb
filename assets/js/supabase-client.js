@@ -482,27 +482,17 @@
     }
 
     const suffix = query ? `?${query}` : "";
-    const edgeUrl = `${cfg.url}/functions/v1/${encodeURIComponent(cfg.usersFunctionName || "admin-users")}${suffix}`;
-    const headers = {
-      Accept: "application/json",
-      Authorization: `Bearer ${token}`,
-      apikey: cfg.anonKey
-    };
-    const fetchOpts = { method, headers };
-    if (payload && method !== "GET") {
-      headers["Content-Type"] = "application/json";
-      fetchOpts.body = JSON.stringify(payload);
-    }
+    const host = window.location.hostname;
+    const port = window.location.port;
+    const isLocalNodeServer =
+      window.location.protocol.startsWith("http") &&
+      (host === "127.0.0.1" || host === "localhost") &&
+      port === "3000";
 
     let res = null;
-    try {
-      res = await fetch(edgeUrl, fetchOpts);
-    } catch (_) {
-      res = null;
-    }
 
-    // Fallback ke API server Node.js lokal jika Edge Function belum di-deploy
-    if ((!res || res.status === 404) && window.location.protocol.startsWith("http")) {
+    if (isLocalNodeServer) {
+      // Metode 1: Backend Node.js lokal (127.0.0.1:3000 / localhost:3000)
       res = await fetch(`/api/admin/users${suffix}`, {
         method,
         headers: {
@@ -512,10 +502,49 @@
         },
         body: payload && method !== "GET" ? JSON.stringify(payload) : undefined
       });
-    }
+    } else {
+      // Metode 2: Supabase Edge Function (Live Server :5500, GitHub Pages, atau hosting statis)
+      const edgeUrl = `${cfg.url}/functions/v1/${encodeURIComponent(cfg.usersFunctionName || "admin-users")}${suffix}`;
+      const headers = {
+        Accept: "application/json",
+        Authorization: `Bearer ${token}`,
+        apikey: cfg.anonKey
+      };
+      const fetchOpts = { method, headers };
+      if (payload && method !== "GET") {
+        headers["Content-Type"] = "application/json";
+        fetchOpts.body = JSON.stringify(payload);
+      }
 
-    if (!res) {
-      throw new Error("Tidak dapat menghubungi layanan Manajemen Pengguna.");
+      try {
+        res = await fetch(edgeUrl, fetchOpts);
+        if (res.status === 404) {
+          res = null;
+        }
+      } catch (_) {
+        res = null;
+      }
+
+      // Fallback read-only GET ke tabel admin_profiles jika Edge Function belum di-deploy
+      if (!res && method === "GET") {
+        const client = getClient();
+        if (client) {
+          const { data: profiles, error: profErr } = await client
+            .from("admin_profiles")
+            .select("id, email, username, display_name, role, is_active, created_at, last_login_at")
+            .order("created_at", { ascending: false });
+          if (!profErr && Array.isArray(profiles)) {
+            return { ok: true, users: profiles, readOnlyFallback: true };
+          }
+        }
+      }
+
+      if (!res) {
+        throw new Error(
+          "Edge Function 'admin-users' belum di-deploy di Supabase. " +
+          "Gunakan 'npm start' lalu buka http://127.0.0.1:3000/admin/dashboard.html, atau deploy Edge Function 'admin-users' ke Supabase."
+        );
+      }
     }
 
     const data = await res.json().catch(() => ({}));
@@ -529,6 +558,7 @@
     const cfg = getConfig();
     const client = getClient();
 
+    // Proxy mode is optional and only works after deploying the laporan-file Edge Function.
     if (cfg.useEdgeFileProxy && cfg.url) {
       const base = `${cfg.url}/functions/v1/laporan-file?id=${encodeURIComponent(row.id)}`;
       return {
@@ -538,43 +568,35 @@
       };
     }
 
-    let coverUrl = "";
-    let pdfUrl = "";
-    let downloadUrl = "";
     const bucketName = row.storage_bucket || cfg.bucket;
     const safeDownloadName = sanitizeFilename(row.nama_file_asli || `${row.judul_laporan || "laporan-kinerja"}.pdf`);
+    if (!client) return { coverUrl: "", pdfUrl: "", downloadUrl: "" };
 
-    if (client && row.storage_path) {
-      const { data: pubData } = client.storage.from(bucketName).getPublicUrl(row.storage_path);
-      const basePublicUrl = (row.file_url && /^https?:\/\//i.test(row.file_url))
-        ? row.file_url
-        : (pubData?.publicUrl || "");
+    let pdfUrl = "";
+    let downloadUrl = "";
+    let coverUrl = "";
 
-      if (basePublicUrl) {
-        pdfUrl = basePublicUrl;
-        downloadUrl = `${basePublicUrl}${basePublicUrl.includes("?") ? "&" : "?"}download=${encodeURIComponent(safeDownloadName)}`;
-      } else {
-        const { data: viewSigned } = await client.storage
-          .from(bucketName)
-          .createSignedUrl(row.storage_path, 3600);
-        pdfUrl = viewSigned?.signedUrl || "";
+    // Bucket laporan-kinerja bersifat PRIVATE. getPublicUrl() hanya membentuk URL
+    // tanpa memeriksa keberadaan objek/bucket dan menyebabkan URL /object/public/... gagal.
+    // Signed URL memberikan akses terbatas waktu dan tetap tunduk pada Storage RLS.
+    if (row.storage_path) {
+      const { data: viewData, error: viewError } = await client.storage
+        .from(bucketName)
+        .createSignedUrl(row.storage_path, 3600);
+      if (!viewError && viewData?.signedUrl) pdfUrl = viewData.signedUrl;
 
-        const { data: dlSigned } = await client.storage
-          .from(bucketName)
-          .createSignedUrl(row.storage_path, 3600, { download: safeDownloadName });
-        downloadUrl = dlSigned?.signedUrl || pdfUrl;
-      }
+      const { data: downloadData, error: downloadError } = await client.storage
+        .from(bucketName)
+        .createSignedUrl(row.storage_path, 3600, { download: safeDownloadName });
+      if (!downloadError && downloadData?.signedUrl) downloadUrl = downloadData.signedUrl;
+      if (!downloadUrl) downloadUrl = pdfUrl;
     }
 
-    if (client && row.cover_storage_path && !row.cover_fallback) {
-      const { data: covPub } = client.storage.from(bucketName).getPublicUrl(row.cover_storage_path);
-      coverUrl = covPub?.publicUrl || "";
-      if (!coverUrl) {
-        const { data: covSigned } = await client.storage
-          .from(bucketName)
-          .createSignedUrl(row.cover_storage_path, 3600);
-        coverUrl = covSigned?.signedUrl || "";
-      }
+    if (row.cover_storage_path && !row.cover_fallback) {
+      const { data: coverData, error: coverError } = await client.storage
+        .from(bucketName)
+        .createSignedUrl(row.cover_storage_path, 3600);
+      if (!coverError && coverData?.signedUrl) coverUrl = coverData.signedUrl;
     }
 
     return { coverUrl, pdfUrl, downloadUrl };

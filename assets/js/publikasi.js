@@ -57,23 +57,26 @@
     const validTabs = ["berita", "galeri", "laporan", "regulasi"];
     if (!validTabs.includes(activeTab)) activeTab = "berita";
 
+    const sbConfigured = Boolean(window.BalmonSupabase && window.BalmonSupabase.isConfigured());
     let cachedReports = [];
-    let cachedGallery = DATA.gallery || [];
-    let cachedRegulations = DATA.regulations || [];
-    let cachedNews = DATA.news || [];
+    let cachedGallery = sbConfigured ? [] : (DATA.gallery || []);
+    let cachedRegulations = sbConfigured ? [] : (DATA.regulations || []);
+    let cachedNews = sbConfigured ? [] : (DATA.news || []);
+    let cmsLoadError = "";
 
     async function refreshReportsCache() {
       if (window.BalmonReportsStore) {
         cachedReports = await window.BalmonReportsStore.getAllReports();
       } else {
-        cachedReports = DATA.reports || [];
+        cachedReports = sbConfigured ? [] : (DATA.reports || []);
       }
       return cachedReports;
     }
 
     async function refreshCmsCache() {
-      if (!window.BalmonSupabase || !window.BalmonSupabase.isConfigured()) return;
-      const [galRows, regRows, newsRows] = await Promise.all([
+      if (!sbConfigured) return;
+      cmsLoadError = "";
+      const [galRows, regRows] = await Promise.all([
         window.BalmonSupabase.fetchPublishedContent("galeri_kegiatan", [
           { col: "urutan", asc: true },
           { col: "tahun", asc: false },
@@ -82,22 +85,25 @@
         window.BalmonSupabase.fetchPublishedContent("regulasi_dokumen", [
           { col: "urutan", asc: true },
           { col: "tahun", asc: false }
-        ]),
-        loadPublishedNewsList()
+        ])
       ]);
 
-      if (Array.isArray(galRows) && galRows.length) {
+      if (galRows === null) {
+        cachedGallery = DATA.gallery || [];
+      } else {
         cachedGallery = galRows.map((g) => ({
           id: g.id,
           title: g.judul,
           category: g.kategori,
           year: String(g.tahun),
-          image: window.BalmonSupabase.getPublicMediaUrl(g.gambar_storage_path || g.gambar_url || ""),
+          image: window.BalmonSupabase.getPublicMediaUrl(g.gambar_storage_path || g.gambar_url || "assets/images/tentang/kegiatan-kantor.svg"),
           caption: g.deskripsi || ""
         }));
       }
 
-      if (Array.isArray(regRows) && regRows.length) {
+      if (regRows === null) {
+        cachedRegulations = DATA.regulations || [];
+      } else {
         cachedRegulations = regRows.map((r) => ({
           id: r.id,
           title: r.judul,
@@ -108,9 +114,8 @@
         }));
       }
 
-      if (Array.isArray(newsRows)) {
-        cachedNews = newsRows;
-      }
+      // Berita & Informasi dikelola eksklusif melalui feed Instagram @balmonsfrid_padang
+      cachedNews = [];
     }
 
     function getItemsForTab(tab) {
@@ -225,9 +230,15 @@
         const emptyMsg =
           activeTab === "laporan" && storeErr
             ? storeErr
-            : activeTab === "laporan" && !cachedReports.length
-              ? "Belum ada dokumen laporan kinerja yang dipublikasikan."
-              : "Tidak ada publikasi yang sesuai dengan filter pencarian saat ini.";
+            : activeTab !== "laporan" && cmsLoadError
+              ? cmsLoadError
+              : activeTab === "laporan" && !cachedReports.length
+                ? "Belum ada dokumen laporan kinerja yang dipublikasikan."
+                : activeTab === "galeri" && !cachedGallery.length
+                  ? "Belum ada foto galeri kegiatan yang dipublikasikan."
+                  : activeTab === "regulasi" && !cachedRegulations.length
+                    ? "Belum ada dokumen regulasi yang dipublikasikan."
+                    : "Tidak ada publikasi yang sesuai dengan filter pencarian saat ini.";
         contentHost.innerHTML = `<div class="empty-state">${window.escapeHtml(emptyMsg)}</div>`;
         return;
       }
@@ -236,12 +247,8 @@
         contentHost.innerHTML = `<div class="gallery-grid">${items
           .map(
             (g) => `
-            <figure class="gallery-item" tabindex="0" role="button" data-gallery-id="${window.escapeHtml(g.id)}">
-              <img src="${window.escapeHtml(g.image)}" alt="${window.escapeHtml(g.title)}" loading="lazy" />
-              <figcaption class="gallery-item__overlay">
-                <span class="gallery-item__cat">${window.escapeHtml(g.category)} • ${window.escapeHtml(g.year)}</span>
-                <h3 class="gallery-item__title">${window.escapeHtml(g.title)}</h3>
-              </figcaption>
+            <figure class="gallery-item" tabindex="0" role="button" data-gallery-id="${window.escapeHtml(g.id)}" aria-label="Lihat foto: ${window.escapeHtml(g.title)}">
+              <img src="${window.escapeHtml(g.image)}" alt="${window.escapeHtml(g.title)}" loading="lazy" onerror="this.onerror=null;this.src='assets/images/tentang/kegiatan-kantor.svg';" />
             </figure>`
           )
           .join("")}</div>`;
@@ -355,6 +362,10 @@
         } else {
           contentHost.innerHTML = `<div class="empty-state">Memuat daftar Laporan Kinerja...</div>`;
         }
+      } else if (activeTab !== "berita") {
+        if (beritaElfsightPanel) beritaElfsightPanel.hidden = true;
+        contentHost.hidden = false;
+        contentHost.innerHTML = `<div class="empty-state">Memuat data ${window.escapeHtml(activeTab)}...</div>`;
       }
       await Promise.all([refreshReportsCache(), refreshCmsCache()]);
       populateFilters();
@@ -368,6 +379,29 @@
             renderTabContent();
           }
         });
+      }
+
+      if (sbConfigured) {
+        try {
+          const client = window.BalmonSupabase.getClient();
+          if (client && typeof client.channel === "function" && !window.__balmonPublikasiRealtimeChannel) {
+            let pubTimer = null;
+            const handleCmsChange = () => {
+              if (pubTimer) clearTimeout(pubTimer);
+              pubTimer = setTimeout(async () => {
+                await refreshCmsCache();
+                populateFilters();
+                renderTabContent();
+              }, 350);
+            };
+            window.__balmonPublikasiRealtimeChannel = client
+              .channel("public-publikasi-cms-changes")
+              .on("postgres_changes", { event: "*", schema: "public", table: "konten_berita" }, handleCmsChange)
+              .on("postgres_changes", { event: "*", schema: "public", table: "galeri_kegiatan" }, handleCmsChange)
+              .on("postgres_changes", { event: "*", schema: "public", table: "regulasi_dokumen" }, handleCmsChange)
+              .subscribe();
+          }
+        } catch (_) {}
       }
     })();
   }

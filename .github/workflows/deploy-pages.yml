@@ -54,25 +54,25 @@ jobs:
             const useEdge = String(process.env.USE_EDGE_FILE_PROXY || "").toLowerCase() === "true";
 
             if (!url || !anonKey) {
-              console.log("::warning::Secrets SUPABASE_URL atau SUPABASE_ANON_KEY belum diatur di GitHub Repository Settings -> Secrets and variables -> Actions.");
+              console.log("::warning::Secrets SUPABASE_URL atau SUPABASE_ANON_KEY belum diatur; mempertahankan assets/js/supabase-config.js bawaan repository.");
+            } else {
+              const configContent = [
+                "// Generated automatically by GitHub Actions during Pages build.",
+                "// ONLY public Supabase URL and anon/publishable key are allowed here.",
+                "window.BALMON_SUPABASE_CONFIG = Object.freeze({",
+                "  url: " + JSON.stringify(url) + ",",
+                "  anonKey: " + JSON.stringify(anonKey) + ",",
+                "  bucket: \"laporan-kinerja\",",
+                "  mediaBucket: \"media-publik\",",
+                "  useEdgeFileProxy: " + JSON.stringify(useEdge) + ",",
+                "  contactFunctionName: \"contact-submit\",",
+                "  usersFunctionName: \"admin-users\"",
+                "});",
+                ""
+              ].join("\n");
+
+              fs.writeFileSync("_site/assets/js/supabase-config.js", configContent, "utf8");
             }
-
-            const configContent = [
-              "// Generated automatically by GitHub Actions during Pages build.",
-              "// ONLY public Supabase URL and anon/publishable key are allowed here.",
-              "window.BALMON_SUPABASE_CONFIG = Object.freeze({",
-              "  url: " + JSON.stringify(url) + ",",
-              "  anonKey: " + JSON.stringify(anonKey) + ",",
-              "  bucket: \"laporan-kinerja\",",
-              "  mediaBucket: \"media-publik\",",
-              "  useEdgeFileProxy: " + JSON.stringify(useEdge) + ",",
-              "  contactFunctionName: \"contact-submit\",",
-              "  usersFunctionName: \"admin-users\"",
-              "});",
-              ""
-            ].join("\n");
-
-            fs.writeFileSync("_site/assets/js/supabase-config.js", configContent, "utf8");
 
             const customDomain = (process.env.CUSTOM_DOMAIN || "").trim();
             if (customDomain) {

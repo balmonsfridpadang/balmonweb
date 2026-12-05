@@ -28,7 +28,7 @@
 
   let selectedAddPdf = null;
   let renderedAddCover = null;
-  let activeContentTab = "berita";
+  let activeContentTab = "galeri";
   const signedCoverCache = new Map();
 
   const pageState = {
@@ -333,7 +333,6 @@
       const totalC = allComplaints.length;
 
       const contentBars = [
-        { label: "Berita", count: allNews.length, color: "var(--color-blue-500)" },
         { label: "Galeri", count: allGallery.length, color: "var(--color-cyan-500)" },
         { label: "Regulasi", count: allRegulations.length, color: "var(--color-navy-700)" },
         { label: "FAQ", count: allFaqs.length, color: "var(--color-success)" }
@@ -383,9 +382,8 @@
     const totalSizeBytes = allReports.reduce((sum, r) => sum + (r.fileSize || 0), 0);
 
     const baruCount = allComplaints.filter((c) => c.status_pengaduan === "Baru").length;
-    const totalContent = allNews.length + allGallery.length + allRegulations.length + allFaqs.length;
+    const totalContent = allGallery.length + allRegulations.length + allFaqs.length;
     const publishedContent =
-      allNews.filter((x) => x.status_publikasi === "published").length +
       allGallery.filter((x) => x.status_publikasi === "published").length +
       allRegulations.filter((x) => x.status_publikasi === "published").length +
       allFaqs.filter((x) => x.status_publikasi === "published").length;
@@ -422,7 +420,7 @@
         <div class="admin-stat-card">
           <div class="admin-stat-card__label">Konten Publikasi</div>
           <div class="admin-stat-card__value">${esc(totalContent)}</div>
-          <div class="admin-stat-card__sub">${esc(publishedContent)} Published (Berita, Galeri, Regulasi, FAQ)</div>
+          <div class="admin-stat-card__sub">${esc(publishedContent)} Published (Galeri, Regulasi, FAQ)</div>
         </div>
         <div class="admin-stat-card">
           <div class="admin-stat-card__label">${esc(fourthLabel)}</div>
@@ -1129,6 +1127,10 @@
           </div>
         </div>
         <div>
+          <label class="form-label" for="cnt-pdf-file">Unggah File PDF Regulasi (opsional, maks 50 MB)</label>
+          <input type="file" class="form-control" id="cnt-pdf-file" accept="application/pdf" style="padding:0.45rem;" />
+        </div>
+        <div>
           <label class="form-label" for="cnt-url">Tautan Dokumen / JDIH *</label>
           <input type="url" class="form-control" id="cnt-url" value="${esc(existing?.tautan_dokumen || "https://jdih.komdigi.go.id/")}" required />
         </div>
@@ -1259,8 +1261,18 @@
           const judul = (document.getElementById("cnt-judul")?.value || "").trim();
           const kategori = (document.getElementById("cnt-kategori")?.value || "").trim();
           const tahun = Number(document.getElementById("cnt-tahun")?.value || new Date().getFullYear());
-          const tautan = (document.getElementById("cnt-url")?.value || "").trim();
+          let tautan = (document.getElementById("cnt-url")?.value || "").trim();
+          const pdfFile = document.getElementById("cnt-pdf-file")?.files?.[0];
           if (judul.length < 3 || !Number.isInteger(tahun)) throw new Error("Judul dan tahun regulasi wajib valid.");
+          if (pdfFile) {
+            const pdfErr = await window.BalmonSupabase.validatePdfFile(pdfFile, 50);
+            if (pdfErr) throw new Error(pdfErr);
+            uploadedMediaPath = `regulasi/${crypto.randomUUID()}.pdf`;
+            await window.BalmonSupabase.uploadToStorageWithProgress(cfg.mediaBucket, uploadedMediaPath, pdfFile, {
+              contentType: "application/pdf"
+            });
+            tautan = window.BalmonSupabase.getPublicMediaUrl(uploadedMediaPath);
+          }
           if (tautan && !/^https?:\/\//i.test(tautan)) throw new Error("Tautan dokumen harus diawali http:// atau https://.");
           payload = {
             judul,
@@ -2243,7 +2255,7 @@
               nama_file_storage: newStoredName,
               storage_bucket: cfg.bucket,
               storage_path: newFilePath,
-              file_url: pubData?.publicUrl || "",
+              file_url: "",
               mime_type: replaceFileMeta.mime,
               ukuran_file: replaceFile.size,
               file_sha256: newSha,
@@ -2551,8 +2563,6 @@
         }
 
         setUploadProgress(true, "Menyimpan informasi laporan...", 100, fileMetaLine);
-        const { data: pubData } = client.storage.from(cfg.bucket).getPublicUrl(fileStoragePath);
-
         const { error: insErr } = await client.from("laporan_kinerja").insert({
           id: reportId,
           judul_laporan: title,
@@ -2564,7 +2574,7 @@
           nama_file_storage: storedFileName,
           storage_bucket: cfg.bucket,
           storage_path: fileStoragePath,
-          file_url: pubData?.publicUrl || "",
+          file_url: "",
           mime_type: selectedFileMeta.mime,
           ukuran_file: selectedAddPdf.size,
           status_publikasi: targetStatus,
@@ -2707,7 +2717,7 @@
 
     document.querySelectorAll("[data-content-tab]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        activeContentTab = btn.getAttribute("data-content-tab") || "berita";
+        activeContentTab = btn.getAttribute("data-content-tab") || "galeri";
         pageState.content = 1;
         renderContentTable();
       });
@@ -2843,6 +2853,30 @@
         `Sebagian data dashboard gagal dimuat dari Supabase: ${err?.message || "Kesalahan tidak diketahui."}`
       );
     }
+
+    // Aktifkan sinkronisasi Realtime untuk seluruh modul dashboard (satu channel, debounced)
+    try {
+      const client = window.BalmonSupabase.getClient();
+      if (client && typeof client.channel === "function" && !window.__balmonAdminRealtimeChannel) {
+        let rtTimer = null;
+        const scheduleRefresh = () => {
+          if (rtTimer) clearTimeout(rtTimer);
+          rtTimer = setTimeout(() => {
+            refreshAllData().catch(() => {});
+          }, 450);
+        };
+        window.__balmonAdminRealtimeChannel = client
+          .channel("admin-dashboard-realtime")
+          .on("postgres_changes", { event: "*", schema: "public", table: "laporan_kinerja" }, scheduleRefresh)
+          .on("postgres_changes", { event: "*", schema: "public", table: "pengaduan" }, scheduleRefresh)
+          .on("postgres_changes", { event: "*", schema: "public", table: "konten_berita" }, scheduleRefresh)
+          .on("postgres_changes", { event: "*", schema: "public", table: "galeri_kegiatan" }, scheduleRefresh)
+          .on("postgres_changes", { event: "*", schema: "public", table: "regulasi_dokumen" }, scheduleRefresh)
+          .on("postgres_changes", { event: "*", schema: "public", table: "faq_layanan" }, scheduleRefresh)
+          .on("postgres_changes", { event: "*", schema: "public", table: "pengaturan_situs" }, scheduleRefresh)
+          .subscribe();
+      }
+    } catch (_) {}
   }
 
   document.addEventListener("DOMContentLoaded", bootstrap);

@@ -1,3 +1,4 @@
+
 /* ==========================================================================
    SERVER NODE.JS TERINTEGRASI SUPABASE — BALMON SFRID KELAS II PADANG
    - Menyajikan website publik & panel admin
@@ -14,38 +15,90 @@ const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 const { URL } = require("url");
+
+// ==========================================================================
+// 1. LOAD ENVIRONMENT VARIABLES
+// Harus dijalankan sebelum memuat modul backend.
+// ==========================================================================
+
+function loadDotEnv() {
+  const envPath = path.join(__dirname, ".env");
+
+  if (!fs.existsSync(envPath)) {
+    console.warn("[ENV] File .env tidak ditemukan:", envPath);
+    return;
+  }
+
+  const lines = fs.readFileSync(envPath, "utf8").split(/\r?\n/);
+
+  for (const rawLine of lines) {
+    const trimmed = rawLine.trim();
+
+    if (!trimmed || trimmed.startsWith("#")) continue;
+
+    const eq = trimmed.indexOf("=");
+
+    if (eq <= 0) continue;
+
+    const k = trimmed.slice(0, eq).trim();
+    let v = trimmed.slice(eq + 1).trim();
+
+    if (
+      (v.startsWith('"') && v.endsWith('"')) ||
+      (v.startsWith("'") && v.endsWith("'"))
+    ) {
+      v = v.slice(1, -1);
+    }
+
+    if (!(k in process.env)) {
+      process.env[k] = v;
+    }
+  }
+
+  console.log("[ENV] File .env berhasil diproses.");
+}
+
+// Jalankan sebelum require modul backend
+loadDotEnv();
+
+// ==========================================================================
+// 2. LOAD BACKEND MODULES
+// ==========================================================================
+
 const sec = require("./backend/security");
 const mailer = require("./backend/mailer");
 const sb = require("./backend/supabase");
 
-function loadDotEnv() {
-  const envPath = path.join(__dirname, ".env");
-  if (!fs.existsSync(envPath)) return;
-  const lines = fs.readFileSync(envPath, "utf8").split(/\r?\n/);
-  for (const rawLine of lines) {
-    const trimmed = rawLine.trim();
-    if (!trimmed || trimmed.startsWith("#")) continue;
-    const eq = trimmed.indexOf("=");
-    if (eq <= 0) continue;
-    const k = trimmed.slice(0, eq).trim();
-    let v = trimmed.slice(eq + 1).trim();
-    if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) {
-      v = v.slice(1, -1);
-    }
-    if (!(k in process.env)) process.env[k] = v;
-  }
-}
-
-loadDotEnv();
+// ==========================================================================
+// 3. SERVER CONFIGURATION
+// ==========================================================================
 
 const ROOT_DIR = __dirname;
 const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || "0.0.0.0";
-const MAX_PDF_SIZE_MB = Math.max(1, Number(process.env.MAX_PDF_SIZE_MB || 50));
+
+const MAX_PDF_SIZE_MB = Math.max(
+  1,
+  Number(process.env.MAX_PDF_SIZE_MB || 50)
+);
+
 const MAX_PDF_SIZE_BYTES = MAX_PDF_SIZE_MB * 1024 * 1024;
-const REQUEST_TIMEOUT_MS = Math.max(30000, Number(process.env.REQUEST_TIMEOUT_MS || 120000));
-const TRUST_PROXY = String(process.env.TRUST_PROXY || "false").toLowerCase() === "true";
-const ALLOWED_ORIGIN = String(process.env.ALLOWED_ORIGIN || "").trim();
+
+const REQUEST_TIMEOUT_MS = Math.max(
+  30000,
+  Number(process.env.REQUEST_TIMEOUT_MS || 120000)
+);
+
+const TRUST_PROXY =
+  String(process.env.TRUST_PROXY || "false").toLowerCase() === "true";
+
+const ALLOWED_ORIGIN = String(
+  process.env.ALLOWED_ORIGIN || ""
+).trim();
+
+// ==========================================================================
+// 4. MIME TYPES
+// ==========================================================================
 
 const MIME_TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -60,6 +113,10 @@ const MIME_TYPES = {
   ".pdf": "application/pdf",
   ".ico": "image/x-icon"
 };
+
+// ==========================================================================
+// 5. BLOCKED STATIC PREFIXES
+// ==========================================================================
 
 const BLOCKED_STATIC_PREFIXES = [
   "/api/",

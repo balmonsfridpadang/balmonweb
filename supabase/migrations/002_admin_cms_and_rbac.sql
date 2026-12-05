@@ -323,7 +323,7 @@ $$;
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS public.konten_berita (
   id text PRIMARY KEY DEFAULT ('news-' || gen_random_uuid()::text),
-  judul text NOT NULL CHECK (char_length(trim(judul)) BETWEEN 3 AND 250),
+  judul text NOT NULL CHECK (char_length(trim(judul)) BETWEEN 3 AND 500),
   kategori text NOT NULL DEFAULT 'Informasi Resmi' CHECK (char_length(trim(kategori)) BETWEEN 2 AND 80),
   ringkasan text NOT NULL DEFAULT '' CHECK (char_length(ringkasan) <= 600),
   isi_konten text NOT NULL DEFAULT '' CHECK (char_length(isi_konten) <= 20000),
@@ -440,7 +440,7 @@ CREATE TRIGGER trg_galeri_audit
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS public.regulasi_dokumen (
   id text PRIMARY KEY DEFAULT ('reg-' || gen_random_uuid()::text),
-  judul text NOT NULL CHECK (char_length(trim(judul)) BETWEEN 3 AND 250),
+  judul text NOT NULL CHECK (char_length(trim(judul)) BETWEEN 3 AND 500),
   kategori text NOT NULL DEFAULT 'Peraturan' CHECK (char_length(trim(kategori)) BETWEEN 2 AND 80),
   tahun integer NOT NULL DEFAULT 2025 CHECK (tahun BETWEEN 1945 AND 2100),
   ringkasan text NOT NULL DEFAULT '' CHECK (char_length(ringkasan) <= 1000),
@@ -636,12 +636,12 @@ CREATE POLICY "Admin hapus media publik"
 -- ----------------------------------------------------------------------------
 INSERT INTO public.galeri_kegiatan (id, judul, kategori, tahun, deskripsi, gambar_url, urutan, status_publikasi)
 VALUES
-  ('galeri-1', 'Operasional Monitoring Spektrum Frekuensi Radio', 'Monitoring', 2026, 'Dokumentasi kegiatan pemantauan sinyal menggunakan stasiun pemantau frekuensi radio.', 'assets/images/galeri/galeri-1.svg', 1, 'published'),
-  ('galeri-2', 'Pengukuran Parameter Teknis Perangkat', 'Pengukuran', 2026, 'Dokumentasi pengujian dan inspeksi parameter teknis perangkat telekomunikasi.', 'assets/images/galeri/galeri-2.svg', 2, 'published'),
-  ('galeri-3', 'Sosialisasi Regulasi Telekomunikasi', 'Sosialisasi', 2026, 'Dokumentasi sosialisasi penggunaan spektrum frekuensi radio kepada masyarakat.', 'assets/images/galeri/galeri-3.svg', 3, 'published'),
-  ('galeri-4', 'Kegiatan Internal & Pembinaan Pegawai', 'Kegiatan Pegawai', 2025, 'Dokumentasi rapat koordinasi dan kegiatan pegawai Balmon SFRID Kelas II Padang.', 'assets/images/galeri/galeri-4.svg', 4, 'published'),
-  ('galeri-5', 'Pemeriksaan Infrastruktur Menara Telekomunikasi', 'Infrastruktur', 2025, 'Dokumentasi peninjauan infrastruktur dan stasiun pemancar radio.', 'assets/images/galeri/galeri-5.svg', 5, 'published'),
-  ('galeri-6', 'Pelaksanaan Ujian Negara Amatir Radio', 'Layanan Publik', 2026, 'Dokumentasi pelaksanaan UNAR bagi calon amatir radio di wilayah kerja.', 'assets/images/galeri/galeri-6.svg', 6, 'published')
+  ('galeri-1', 'Operasional Monitoring Spektrum Frekuensi Radio', 'Monitoring', 2026, 'Dokumentasi kegiatan pemantauan sinyal menggunakan stasiun pemantau frekuensi radio.', 'assets/images/galeri/galeri-1-monitoring.jpg', 1, 'published'),
+  ('galeri-2', 'Pengukuran Parameter Teknis Perangkat', 'Pengukuran', 2026, 'Dokumentasi pengujian dan inspeksi parameter teknis perangkat telekomunikasi.', 'assets/images/galeri/galeri-2-pengukuran.jpg', 2, 'published'),
+  ('galeri-3', 'Sosialisasi Regulasi Telekomunikasi', 'Sosialisasi', 2026, 'Dokumentasi sosialisasi penggunaan spektrum frekuensi radio kepada masyarakat.', 'assets/images/galeri/galeri-3-sosialisasi.jpg', 3, 'published'),
+  ('galeri-4', 'Kegiatan Internal & Pembinaan Pegawai', 'Kegiatan Pegawai', 2025, 'Dokumentasi rapat koordinasi dan kegiatan pegawai Balmon SFRID Kelas II Padang.', 'assets/images/galeri/galeri-4-kegiatan-pegawai.jpg', 4, 'published'),
+  ('galeri-5', 'Pemeriksaan Infrastruktur Menara Telekomunikasi', 'Infrastruktur', 2025, 'Dokumentasi peninjauan infrastruktur dan stasiun pemancar radio.', 'assets/images/galeri/galeri-5-infrastruktur.jpg', 5, 'published'),
+  ('galeri-6', 'Pelaksanaan Ujian Negara Amatir Radio', 'Layanan Publik', 2026, 'Dokumentasi pelaksanaan UNAR bagi calon amatir radio di wilayah kerja.', 'assets/images/hero/banner-unar.jpeg', 6, 'published')
 ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO public.regulasi_dokumen (id, judul, kategori, tahun, ringkasan, tautan_dokumen, urutan, status_publikasi)

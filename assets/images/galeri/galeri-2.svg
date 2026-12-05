@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Galeri Pengujian Perangkat">
-  <rect width="800" height="600" fill="#13315C"/>
-  <rect x="200" y="140" width="400" height="250" rx="16" fill="#061326" stroke="#38BDF8" stroke-width="2"/>
-  <polyline points="240,310 310,240 370,280 440,190 500,250 560,210" fill="none" stroke="#F59E0B" stroke-width="4"/>
-  <text x="400" y="510" text-anchor="middle" fill="#E2E8F0" font-family="Segoe UI, sans-serif" font-size="18" font-weight="600">[Placeholder Foto Galeri 2: Pengukuran Perangkat]</text>
-</svg>

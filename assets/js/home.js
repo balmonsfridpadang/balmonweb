@@ -116,23 +116,18 @@
     if (!slides.length) return;
 
     track.innerHTML = slides
-      .map(
-        (slide) => `
+      .map((slide, idx) => {
+        const src = typeof slide === "string" ? slide : slide.image;
+        const alt = typeof slide === "string"
+          ? `Dokumentasi kegiatan Balai Monitor SFRID Kelas II Padang ${idx + 1}`
+          : slide.alt || slide.title || `Dokumentasi kegiatan Balai Monitor SFRID Kelas II Padang ${idx + 1}`;
+        return `
         <article class="hero-slide">
           <div class="hero-slide__media">
-            <img src="${slide.image}" alt="${window.escapeHtml(slide.title)}" loading="eager" />
-            <span class="hero-slide__tag">${window.escapeHtml(slide.tag)}</span>
+            <img src="${window.escapeHtml(src)}" alt="${window.escapeHtml(alt)}" loading="eager" />
           </div>
-          <div class="hero-slide__body">
-            <h2 class="hero-slide__title">${window.escapeHtml(slide.title)}</h2>
-            <p class="hero-slide__desc">${window.escapeHtml(slide.desc)}</p>
-            <a class="btn btn--sm btn--outline-white" href="${slide.linkUrl}">
-              <span>${window.escapeHtml(slide.linkText)}</span>
-              ${window.getBalmonIcon("arrowRight")}
-            </a>
-          </div>
-        </article>`
-      )
+        </article>`;
+      })
       .join("");
 
     dotsWrap.innerHTML = slides
@@ -263,38 +258,64 @@
     const host = document.getElementById("home-gallery-grid");
     if (!host) return;
 
-    let gallerySource = DATA.gallery || [];
-    if (window.BalmonSupabase && window.BalmonSupabase.isConfigured()) {
-      const sbRows = await window.BalmonSupabase.fetchPublishedContent("galeri_kegiatan", [
-        { col: "urutan", asc: true },
-        { col: "tahun", asc: false },
-        { col: "created_at", asc: false }
-      ]);
-      if (Array.isArray(sbRows) && sbRows.length) {
-        gallerySource = sbRows.map((g) => ({
-          id: g.id,
-          title: g.judul,
-          category: g.kategori,
-          year: String(g.tahun),
-          image: window.BalmonSupabase.getPublicMediaUrl(g.gambar_storage_path || g.gambar_url || ""),
-          caption: g.deskripsi || ""
-        }));
+    const sbConfigured = Boolean(window.BalmonSupabase && window.BalmonSupabase.isConfigured());
+    let gallerySource = sbConfigured ? [] : (DATA.gallery || []);
+
+    async function loadAndPaintGallery() {
+      if (sbConfigured) {
+        host.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">Memuat galeri kegiatan...</div>`;
+        const sbRows = await window.BalmonSupabase.fetchPublishedContent("galeri_kegiatan", [
+          { col: "urutan", asc: true },
+          { col: "tahun", asc: false },
+          { col: "created_at", asc: false }
+        ]);
+        if (sbRows === null) {
+          gallerySource = DATA.gallery || [];
+        } else {
+          gallerySource = sbRows.map((g) => ({
+            id: g.id,
+            title: g.judul,
+            category: g.kategori,
+            year: String(g.tahun),
+            image: window.BalmonSupabase.getPublicMediaUrl(g.gambar_storage_path || g.gambar_url || "assets/images/tentang/kegiatan-kantor.svg"),
+            caption: g.deskripsi || ""
+          }));
+        }
       }
+
+      const gallery = gallerySource.slice(0, 5);
+      if (!gallery.length) {
+        host.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">Belum ada foto galeri kegiatan yang dipublikasikan.</div>`;
+        return;
+      }
+
+      host.innerHTML = gallery
+        .map(
+          (item, idx) => `
+          <figure class="gallery-item ${idx === 0 ? "gallery-item--featured" : ""}" tabindex="0" role="button" data-gallery-id="${window.escapeHtml(item.id)}" aria-label="Lihat foto: ${window.escapeHtml(item.title)}">
+            <img src="${window.escapeHtml(item.image)}" alt="${window.escapeHtml(item.title)}" loading="lazy" onerror="this.onerror=null;this.src='assets/images/tentang/kegiatan-kantor.svg';" />
+          </figure>`
+        )
+        .join("");
     }
 
-    const gallery = gallerySource.slice(0, 5);
-    host.innerHTML = gallery
-      .map(
-        (item, idx) => `
-        <figure class="gallery-item ${idx === 0 ? "gallery-item--featured" : ""}" tabindex="0" role="button" data-gallery-id="${window.escapeHtml(item.id)}" aria-label="Lihat foto: ${window.escapeHtml(item.title)}">
-          <img src="${window.escapeHtml(item.image)}" alt="${window.escapeHtml(item.title)}" loading="lazy" />
-          <figcaption class="gallery-item__overlay">
-            <span class="gallery-item__cat">${window.escapeHtml(item.category)}</span>
-            <h3 class="gallery-item__title">${window.escapeHtml(item.title)}</h3>
-          </figcaption>
-        </figure>`
-      )
-      .join("");
+    await loadAndPaintGallery();
+
+    if (sbConfigured) {
+      try {
+        const client = window.BalmonSupabase.getClient();
+        if (client && typeof client.channel === "function" && !window.__balmonHomeGalleryChannel) {
+          let galTimer = null;
+          window.__balmonHomeGalleryChannel = client
+            .channel("public-home-galeri-changes")
+            .on("postgres_changes", { event: "*", schema: "public", table: "galeri_kegiatan" }, () => {
+              if (galTimer) clearTimeout(galTimer);
+              galTimer = setTimeout(loadAndPaintGallery, 300);
+            })
+            .subscribe();
+        }
+      } catch (_) {}
+    }
 
     host.addEventListener("click", (e) => {
       const card = e.target.closest("[data-gallery-id]");

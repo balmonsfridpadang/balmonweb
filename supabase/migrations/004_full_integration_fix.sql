@@ -58,6 +58,7 @@ CREATE INDEX IF NOT EXISTS idx_laporan_kategori
 CREATE INDEX IF NOT EXISTS idx_laporan_periode
   ON public.laporan_kinerja (periode);
 
+DROP VIEW IF EXISTS public.publikasi_laporan;
 CREATE OR REPLACE VIEW public.publikasi_laporan
 WITH (security_invoker = true) AS
 SELECT
@@ -142,6 +143,11 @@ END;
 -- ----------------------------------------------------------------------------
 -- 6. SEED 14 REGULASI TERVERIFIKASI (IDEMPOTEN, TIDAK MENIMPA DATA ADMIN)
 -- ----------------------------------------------------------------------------
+ALTER TABLE public.regulasi_dokumen
+  DROP CONSTRAINT IF EXISTS regulasi_dokumen_judul_check;
+ALTER TABLE public.regulasi_dokumen
+  ADD CONSTRAINT regulasi_dokumen_judul_check CHECK (char_length(trim(judul)) BETWEEN 3 AND 500);
+
 INSERT INTO public.regulasi_dokumen (id, judul, kategori, tahun, ringkasan, tautan_dokumen, status_publikasi, urutan)
 VALUES
   ('reg-uu-36-1999', 'Undang-Undang Nomor 36 Tahun 1999 tentang Telekomunikasi', 'Undang-Undang', 1999, '[Status: Berlaku — sebagian diubah melalui UU No. 6 Tahun 2023] Payung hukum utama penyelenggaraan telekomunikasi di Indonesia, mencakup pengelolaan, penggunaan, pengawasan, dan pengendalian spektrum frekuensi radio serta orbit satelit.', 'https://jdih.komdigi.go.id/', 'published', 1),
@@ -159,6 +165,23 @@ VALUES
   ('reg-perdirjen-3-2024', 'Peraturan Direktur Jenderal Sumber Daya dan Perangkat Pos dan Informatika Nomor 3 Tahun 2024 tentang Tata Cara Pembinaan, Pengawasan, dan Pengenaan Sanksi Terhadap Pelanggaran Penggunaan Spektrum Frekuensi Radio dan Alat Telekomunikasi dan/atau Perangkat Telekomunikasi', 'Peraturan Dirjen', 2024, '[Status: Berlaku] Mengatur mekanisme pembinaan, pengawasan lapangan, penertiban, serta pengenaan sanksi administratif atas pelanggaran penggunaan spektrum frekuensi radio dan alat/perangkat telekomunikasi.', 'https://jdih.komdigi.go.id/', 'published', 13),
   ('reg-pm-11-2026', 'Peraturan Menteri Komunikasi dan Digital Nomor 11 Tahun 2026 tentang Organisasi dan Tata Kerja Unit Pelaksana Teknis Bidang Monitor Spektrum Frekuensi Radio dan Infrastruktur Digital', 'Peraturan Menteri', 2026, '[Status: Berlaku — mencabut Permenkominfo No. 1 Tahun 2022] Menetapkan kedudukan, tugas, fungsi, susunan organisasi, dan wilayah kerja Unit Pelaksana Teknis Balai Monitor SFRID di bawah Direktorat Jenderal Infrastruktur Digital.', 'https://jdih.komdigi.go.id/', 'published', 14)
 ON CONFLICT (id) DO NOTHING;
+
+-- ----------------------------------------------------------------------------
+-- 6B. PULIHKAN PATH FOTO GALERI ASLI (.JPG/.JPEG) JIKA MASIH MENGGUNAKAN PLACEHOLDER .SVG
+-- ----------------------------------------------------------------------------
+UPDATE public.galeri_kegiatan
+SET gambar_url = CASE id
+  WHEN 'galeri-1' THEN 'assets/images/galeri/galeri-1-monitoring.jpg'
+  WHEN 'galeri-2' THEN 'assets/images/galeri/galeri-2-pengukuran.jpg'
+  WHEN 'galeri-3' THEN 'assets/images/galeri/galeri-3-sosialisasi.jpg'
+  WHEN 'galeri-4' THEN 'assets/images/galeri/galeri-4-kegiatan-pegawai.jpg'
+  WHEN 'galeri-5' THEN 'assets/images/galeri/galeri-5-infrastruktur.jpg'
+  WHEN 'galeri-6' THEN 'assets/images/hero/banner-unar.jpeg'
+  ELSE gambar_url
+END
+WHERE id IN ('galeri-1', 'galeri-2', 'galeri-3', 'galeri-4', 'galeri-5', 'galeri-6')
+  AND COALESCE(gambar_storage_path, '') = ''
+  AND gambar_url LIKE 'assets/images/galeri/galeri-%.svg';
 
 -- ----------------------------------------------------------------------------
 -- 7. AKTIFKAN SUPABASE REALTIME SECARA AMAN (IDEMPOTEN)
@@ -184,5 +207,23 @@ END $$;
 DO $$
 BEGIN
   ALTER PUBLICATION supabase_realtime ADD TABLE public.pengaturan_situs;
+EXCEPTION WHEN duplicate_object THEN NULL; WHEN OTHERS THEN NULL;
+END $$;
+
+DO $$
+BEGIN
+  ALTER PUBLICATION supabase_realtime ADD TABLE public.konten_berita;
+EXCEPTION WHEN duplicate_object THEN NULL; WHEN OTHERS THEN NULL;
+END $$;
+
+DO $$
+BEGIN
+  ALTER PUBLICATION supabase_realtime ADD TABLE public.galeri_kegiatan;
+EXCEPTION WHEN duplicate_object THEN NULL; WHEN OTHERS THEN NULL;
+END $$;
+
+DO $$
+BEGIN
+  ALTER PUBLICATION supabase_realtime ADD TABLE public.faq_layanan;
 EXCEPTION WHEN duplicate_object THEN NULL; WHEN OTHERS THEN NULL;
 END $$;

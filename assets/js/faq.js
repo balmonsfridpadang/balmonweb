@@ -27,14 +27,19 @@
     if (!mount) return;
 
     const DATA = window.BALMON_DATA || {};
-    let faqs = DATA.faqs || [];
+    const sbConfigured = Boolean(window.BalmonSupabase && window.BalmonSupabase.isConfigured());
+    let faqs = sbConfigured ? [] : (DATA.faqs || []);
+    let faqLoadError = "";
 
-    if (window.BalmonSupabase && window.BalmonSupabase.isConfigured()) {
+    if (sbConfigured) {
+      mount.innerHTML = `<section class="section faq-section" id="faq"><div class="container"><div class="empty-state">Memuat daftar FAQ...</div></div></section>`;
       const sbFaqs = await window.BalmonSupabase.fetchPublishedContent("faq_layanan", [
         { col: "urutan", asc: true },
         { col: "created_at", asc: true }
       ]);
-      if (Array.isArray(sbFaqs) && sbFaqs.length) {
+      if (sbFaqs === null) {
+        faqLoadError = "Gagal memuat daftar FAQ dari server. Periksa koneksi internet Anda.";
+      } else {
         faqs = sbFaqs.map((f) => ({
           id: f.id,
           category: f.kategori,
@@ -45,7 +50,9 @@
       }
     }
 
-    const categories = [...new Set([...(DATA.faqCategories || []), ...faqs.map((f) => f.category).filter(Boolean)])];
+    const categories = sbConfigured
+      ? [...new Set(faqs.map((f) => f.category).filter(Boolean))]
+      : [...new Set([...(DATA.faqCategories || []), ...faqs.map((f) => f.category).filter(Boolean)])];
 
     let activeCategory = "ALL";
     let searchQuery = "";
@@ -135,7 +142,13 @@
       });
 
       if (!filtered.length) {
-        listHost.innerHTML = `<div class="empty-state">Tidak ditemukan pertanyaan FAQ yang sesuai dengan filter atau kata kunci "<strong>${window.escapeHtml(searchQuery)}</strong>".</div>`;
+        if (faqLoadError) {
+          listHost.innerHTML = `<div class="empty-state">${window.escapeHtml(faqLoadError)}</div>`;
+        } else if (!faqs.length) {
+          listHost.innerHTML = `<div class="empty-state">Belum ada pertanyaan FAQ yang dipublikasikan saat ini.</div>`;
+        } else {
+          listHost.innerHTML = `<div class="empty-state">Tidak ditemukan pertanyaan FAQ yang sesuai dengan filter atau kata kunci "<strong>${window.escapeHtml(searchQuery)}</strong>".</div>`;
+        }
         return;
       }
 
@@ -231,6 +244,38 @@
     });
 
     renderList();
+
+    if (sbConfigured) {
+      try {
+        const client = window.BalmonSupabase.getClient();
+        if (client && typeof client.channel === "function" && !window.__balmonFaqRealtimeChannel) {
+          let faqTimer = null;
+          window.__balmonFaqRealtimeChannel = client
+            .channel("public-faq-layanan-changes")
+            .on("postgres_changes", { event: "*", schema: "public", table: "faq_layanan" }, () => {
+              if (faqTimer) clearTimeout(faqTimer);
+              faqTimer = setTimeout(async () => {
+                const sbFaqs = await window.BalmonSupabase.fetchPublishedContent("faq_layanan", [
+                  { col: "urutan", asc: true },
+                  { col: "created_at", asc: true }
+                ]);
+                if (Array.isArray(sbFaqs)) {
+                  faqLoadError = "";
+                  faqs = sbFaqs.map((f) => ({
+                    id: f.id,
+                    category: f.kategori,
+                    question: f.pertanyaan,
+                    answer: f.jawaban,
+                    sources: Array.isArray(f.sumber) ? f.sumber : []
+                  }));
+                  renderList();
+                }
+              }, 350);
+            })
+            .subscribe();
+        }
+      } catch (_) {}
+    }
   }
 
   document.addEventListener("DOMContentLoaded", () => {

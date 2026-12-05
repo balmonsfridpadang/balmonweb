@@ -296,22 +296,22 @@
   function renderReportCardHtml(r) {
     const extLabel = (String(r.originalFilename || "").split(".").pop() || "PDF").toUpperCase();
     const fallbackMarkup = `
-      <div class="report-card__cover-fallback" aria-label="Dokumen ${window.escapeHtml(extLabel)} ${window.escapeHtml(r.title)}">
-        <img class="report-card__fallback-logo" src="assets/images/logo/logo-balmon.png" alt="Logo Balmon Padang" loading="lazy" />
+      <div class="report-card__cover-fallback" aria-label="Pratinjau halaman pertama belum tersedia untuk ${window.escapeHtml(r.title)}">
         <div class="report-card__fallback-info">
           <span class="report-card__fallback-type">${window.escapeHtml(extLabel)}${r.year ? ` • ${window.escapeHtml(r.year)}` : ""}</span>
           <span class="report-card__fallback-title">${window.escapeHtml(r.title)}</span>
+          <span class="report-card__fallback-type">Pratinjau halaman pertama belum tersedia</span>
         </div>
       </div>`;
 
     const coverHtml =
       r.cover && !r.coverFallback
-        ? `<img src="${window.escapeHtml(r.cover)}" alt="Cover ${window.escapeHtml(r.title)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
-           <div class="report-card__cover-fallback" style="display:none;" aria-label="Dokumen ${window.escapeHtml(extLabel)} ${window.escapeHtml(r.title)}">
-             <img class="report-card__fallback-logo" src="assets/images/logo/logo-balmon.png" alt="Logo Balmon Padang" loading="lazy" />
+        ? `<img src="${window.escapeHtml(r.cover)}" alt="Halaman pertama ${window.escapeHtml(r.title)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+           <div class="report-card__cover-fallback" style="display:none;" aria-label="Pratinjau halaman pertama belum tersedia untuk ${window.escapeHtml(r.title)}">
              <div class="report-card__fallback-info">
                <span class="report-card__fallback-type">${window.escapeHtml(extLabel)}${r.year ? ` • ${window.escapeHtml(r.year)}` : ""}</span>
                <span class="report-card__fallback-title">${window.escapeHtml(r.title)}</span>
+               <span class="report-card__fallback-type">Pratinjau halaman pertama belum tersedia</span>
              </div>
            </div>`
         : fallbackMarkup;
