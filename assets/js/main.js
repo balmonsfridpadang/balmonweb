@@ -828,7 +828,10 @@
     if (waBtn) {
       waBtn.addEventListener("click", () => {
         const waNum = (CONFIG.whatsappNumber || "").replace(/[^0-9]/g, "");
-        const waMsg = (CONFIG.whatsappMessage || "Halo, saya ingin menghubungi Balai Monitor SFRID Kelas II Padang.").trim();
+        const waMsg = (
+          CONFIG.whatsappMessage ||
+          "Assalamu'alaikum warahmatullahi wabarakatuh.\n\nYth. Bapak/Ibu Admin Balai Monitor Spektrum Frekuensi Radio Kelas II Padang,\n\nPerkenalkan, saya ingin menghubungi pihak Balai Monitor Spektrum Frekuensi Radio Kelas II Padang untuk memperoleh informasi lebih lanjut terkait layanan atau keperluan yang ingin saya sampaikan.\n\nMohon kiranya Bapak/Ibu berkenan memberikan informasi dan arahan lebih lanjut.\n\nAtas perhatian dan bantuan Bapak/Ibu, saya ucapkan terima kasih.\n\nWassalamu'alaikum warahmatullahi wabarakatuh."
+        ).trim();
         const officialEmail = CONFIG.email || "upt_padang@postel.go.id";
         if (waNum) {
           const waUrl = waMsg
@@ -933,7 +936,13 @@
       if (s.official_email) CONFIG.email = s.official_email;
       if (s.office_address) CONFIG.address = s.office_address;
       if (s.service_hours) CONFIG.serviceHours = s.service_hours;
-      if (s.whatsapp_number && s.whatsapp_number.trim()) CONFIG.whatsappNumber = s.whatsapp_number.trim();
+      if (
+        s.whatsapp_number &&
+        s.whatsapp_number.trim() &&
+        !["6285335477338", "085335477338"].includes(s.whatsapp_number.replace(/[^0-9]/g, ""))
+      ) {
+        CONFIG.whatsappNumber = s.whatsapp_number.trim();
+      }
       if (s.sp4n_lapor_url) CONFIG.sp4nLaporUrl = s.sp4n_lapor_url;
       if (CONFIG.socialMedia) {
         if (s.instagram_url) CONFIG.socialMedia.instagram = s.instagram_url;

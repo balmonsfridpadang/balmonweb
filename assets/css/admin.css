@@ -77,6 +77,11 @@ body.admin-body {
   padding-right: 3rem;
 }
 
+.password-field-wrap .form-control::-ms-reveal,
+.password-field-wrap .form-control::-ms-clear {
+  display: none;
+}
+
 .password-toggle-btn {
   position: absolute;
   right: 0.5rem;
