@@ -14,7 +14,7 @@ window.BALMON_DATA = {
     footerLogoPath: "assets/images/logo/logo-balmon.png",
     address: "Kota Padang, Provinsi Sumatera Barat",
     email: "upt_padang@postel.go.id",
-    whatsappNumber: "628116600111",
+    whatsappNumber: "085335477338",
     whatsappMessage: "Assalamu'alaikum warahmatullahi wabarakatuh.\n\nYth. Bapak/Ibu Admin Balai Monitor Spektrum Frekuensi Radio Kelas II Padang,\n\nPerkenalkan, saya ingin menghubungi pihak Balai Monitor Spektrum Frekuensi Radio Kelas II Padang untuk memperoleh informasi lebih lanjut terkait layanan atau keperluan yang ingin saya sampaikan.\n\nMohon kiranya Bapak/Ibu berkenan memberikan informasi dan arahan lebih lanjut.\n\nAtas perhatian dan bantuan Bapak/Ibu, saya ucapkan terima kasih.\n\nWassalamu'alaikum warahmatullahi wabarakatuh.",
     serviceHours: "Senin – Kamis: 08.00 – 16.00 WIB | Jumat: 08.00 – 16.30 WIB",
     sp4nLaporUrl: "https://www.lapor.go.id",
