@@ -939,7 +939,7 @@
       if (
         s.whatsapp_number &&
         s.whatsapp_number.trim() &&
-        !["6285335477338", "085335477338"].includes(s.whatsapp_number.replace(/[^0-9]/g, ""))
+        !["628116600111", "628116600111"].includes(s.whatsapp_number.replace(/[^0-9]/g, ""))
       ) {
         CONFIG.whatsappNumber = s.whatsapp_number.trim();
       }
