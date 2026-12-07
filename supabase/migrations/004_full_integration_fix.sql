@@ -130,7 +130,7 @@ INSERT INTO public.pengaturan_situs (key, label, value, description, is_public)
 VALUES (
   'whatsapp_number',
   'Nomor WhatsApp Resmi',
-  '6285335477338',
+  '628116600111',
   'Nomor WhatsApp resmi layanan informasi Balai Monitor SFRID Kelas II Padang (format 628...).',
   true
 )
