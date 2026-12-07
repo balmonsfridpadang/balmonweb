@@ -358,6 +358,41 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    /* -------------------- PUBLIC WHATSAPP CONFIG (SAFE, READ-ONLY) -------------------- */
+    if (pathname === "/api/public-config" && req.method === "GET") {
+      let whatsappNumber = "628116600111";
+      let source = "default";
+      if (sb.isPublicConfigured()) {
+        try {
+          const rows = await sb.restSelect(
+            "pengaturan_situs",
+            "select=key,value&key=eq.whatsapp_number&is_public=eq.true&limit=1",
+            { useServiceRole: false }
+          );
+          const raw = Array.isArray(rows) && rows[0]?.value ? String(rows[0].value).trim() : "";
+          const digits = raw.replace(/[^0-9]/g, "");
+          const normalized = digits.startsWith("0") ? `62${digits.slice(1)}` : digits;
+          if (/^628[0-9]{7,13}$/.test(normalized)) {
+            whatsappNumber = normalized;
+            source = "supabase";
+          }
+        } catch (_) {
+          // Fallback aman ke nomor resmi default jika pembacaan database gagal
+        }
+      }
+      sendJson(
+        res,
+        200,
+        {
+          whatsappNumber,
+          whatsappUrl: `https://wa.me/${whatsappNumber}`,
+          source
+        },
+        corsHeaders
+      );
+      return;
+    }
+
     /* -------------------- HEALTH CHECK -------------------- */
     if (pathname === "/api/health" && req.method === "GET") {
       const publicConfigured = sb.isPublicConfigured();

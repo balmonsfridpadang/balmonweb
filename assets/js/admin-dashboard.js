@@ -1827,9 +1827,19 @@
         const nowIso = new Date().toISOString();
         const updatePromises = inputs.map((inp) => {
           const key = inp.getAttribute("data-setting-key");
+          let val = inp.value.trim();
+          if ((key === "official_whatsapp_number" || key === "whatsapp_number") && val) {
+            let digits = val.replace(/[^0-9]/g, "");
+            if (digits.startsWith("0")) digits = `62${digits.slice(1)}`;
+            if (!/^628[0-9]{7,13}$/.test(digits)) {
+              throw new Error("Format nomor WhatsApp resmi tidak valid. Gunakan format 628xxxxxxxxxx (contoh: 628116600111).");
+            }
+            val = digits;
+            inp.value = digits;
+          }
           return client
             .from("pengaturan_situs")
-            .update({ value: inp.value.trim(), updated_by: currentAdmin.id, updated_at: nowIso })
+            .update({ value: val, updated_by: currentAdmin.id, updated_at: nowIso })
             .eq("key", key);
         });
 

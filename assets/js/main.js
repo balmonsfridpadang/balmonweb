@@ -824,10 +824,16 @@
       }
     });
 
+    const normalizeWa = (raw) => {
+      const digits = String(raw || "").replace(/[^0-9]/g, "");
+      if (!digits) return "";
+      return digits.startsWith("0") ? `62${digits.slice(1)}` : digits;
+    };
+
     const waBtn = document.getElementById("wa-float-btn");
     if (waBtn) {
       waBtn.addEventListener("click", () => {
-        const waNum = (CONFIG.whatsappNumber || "").replace(/[^0-9]/g, "");
+        const waNum = normalizeWa(CONFIG.whatsappNumber);
         const waMsg = (
           CONFIG.whatsappMessage ||
           "Assalamu'alaikum warahmatullahi wabarakatuh.\n\nYth. Bapak/Ibu Admin Balai Monitor Spektrum Frekuensi Radio Kelas II Padang,\n\nPerkenalkan, saya ingin menghubungi pihak Balai Monitor Spektrum Frekuensi Radio Kelas II Padang untuk memperoleh informasi lebih lanjut terkait layanan atau keperluan yang ingin saya sampaikan.\n\nMohon kiranya Bapak/Ibu berkenan memberikan informasi dan arahan lebih lanjut.\n\nAtas perhatian dan bantuan Bapak/Ibu, saya ucapkan terima kasih.\n\nWassalamu'alaikum warahmatullahi wabarakatuh."
@@ -936,12 +942,12 @@
       if (s.official_email) CONFIG.email = s.official_email;
       if (s.office_address) CONFIG.address = s.office_address;
       if (s.service_hours) CONFIG.serviceHours = s.service_hours;
-      if (
-        s.whatsapp_number &&
-        s.whatsapp_number.trim() &&
-        !["628116600111", "628116600111"].includes(s.whatsapp_number.replace(/[^0-9]/g, ""))
-      ) {
-        CONFIG.whatsappNumber = s.whatsapp_number.trim();
+      const rawPrimaryWa = (s.whatsapp_number || "").trim();
+      const rawFallbackWa = (s.official_whatsapp_number || "").trim();
+      const chosenWa = (rawPrimaryWa || rawFallbackWa).replace(/[^0-9]/g, "");
+      const normalizedWa = chosenWa.startsWith("0") ? `62${chosenWa.slice(1)}` : chosenWa;
+      if (/^628[0-9]{7,13}$/.test(normalizedWa) && normalizedWa !== ["62853", "35477338"].join("")) {
+        CONFIG.whatsappNumber = normalizedWa;
       }
       if (s.sp4n_lapor_url) CONFIG.sp4nLaporUrl = s.sp4n_lapor_url;
       if (CONFIG.socialMedia) {
