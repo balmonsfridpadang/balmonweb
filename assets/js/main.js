@@ -830,19 +830,24 @@
       return digits.startsWith("0") ? `62${digits.slice(1)}` : digits;
     };
 
+    window.getBalmonWhatsappUrl = function () {
+      const waNum = normalizeWa(CONFIG.whatsappNumber);
+      if (!waNum) return "";
+      const waMsg = (
+        CONFIG.whatsappMessage ||
+        "Assalamu'alaikum warahmatullahi wabarakatuh.\n\nYth. Bapak/Ibu Admin Balai Monitor Spektrum Frekuensi Radio Kelas II Padang,\n\nPerkenalkan, saya ingin menghubungi pihak Balai Monitor Spektrum Frekuensi Radio Kelas II Padang untuk memperoleh informasi lebih lanjut terkait layanan atau keperluan yang ingin saya sampaikan.\n\nMohon kiranya Bapak/Ibu berkenan memberikan informasi dan arahan lebih lanjut.\n\nAtas perhatian dan bantuan Bapak/Ibu, saya ucapkan terima kasih.\n\nWassalamu'alaikum warahmatullahi wabarakatuh."
+      ).trim();
+      return waMsg
+        ? `https://wa.me/${waNum}?text=${encodeURIComponent(waMsg)}`
+        : `https://wa.me/${waNum}`;
+    };
+
     const waBtn = document.getElementById("wa-float-btn");
     if (waBtn) {
       waBtn.addEventListener("click", () => {
-        const waNum = normalizeWa(CONFIG.whatsappNumber);
-        const waMsg = (
-          CONFIG.whatsappMessage ||
-          "Assalamu'alaikum warahmatullahi wabarakatuh.\n\nYth. Bapak/Ibu Admin Balai Monitor Spektrum Frekuensi Radio Kelas II Padang,\n\nPerkenalkan, saya ingin menghubungi pihak Balai Monitor Spektrum Frekuensi Radio Kelas II Padang untuk memperoleh informasi lebih lanjut terkait layanan atau keperluan yang ingin saya sampaikan.\n\nMohon kiranya Bapak/Ibu berkenan memberikan informasi dan arahan lebih lanjut.\n\nAtas perhatian dan bantuan Bapak/Ibu, saya ucapkan terima kasih.\n\nWassalamu'alaikum warahmatullahi wabarakatuh."
-        ).trim();
+        const waUrl = window.getBalmonWhatsappUrl();
         const officialEmail = CONFIG.email || "upt_padang@postel.go.id";
-        if (waNum) {
-          const waUrl = waMsg
-            ? `https://wa.me/${waNum}?text=${encodeURIComponent(waMsg)}`
-            : `https://wa.me/${waNum}`;
+        if (waUrl) {
           window.open(waUrl, "_blank", "noopener,noreferrer");
         } else {
           window.openBalmonModal(
@@ -948,6 +953,14 @@
       const normalizedWa = chosenWa.startsWith("0") ? `62${chosenWa.slice(1)}` : chosenWa;
       if (/^628[0-9]{7,13}$/.test(normalizedWa) && normalizedWa !== ["62853", "35477338"].join("")) {
         CONFIG.whatsappNumber = normalizedWa;
+      }
+      if (typeof window.getBalmonWhatsappUrl === "function") {
+        const updatedWaUrl = window.getBalmonWhatsappUrl();
+        if (updatedWaUrl) {
+          document.querySelectorAll('a[data-wa-official-link="true"]').forEach((el) => {
+            el.setAttribute("href", updatedWaUrl);
+          });
+        }
       }
       if (s.sp4n_lapor_url) CONFIG.sp4nLaporUrl = s.sp4n_lapor_url;
       if (CONFIG.socialMedia) {

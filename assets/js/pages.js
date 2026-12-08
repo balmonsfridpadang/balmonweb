@@ -162,16 +162,21 @@
     `;
   }
 
-  function renderStaffMembersList(members) {
+  function renderStaffMembersList(members, options) {
     const list = Array.isArray(members) ? members : [];
-    const avatarSvg = getStaffAvatarSvg();
+    const opts = options || {};
+    const title = window.escapeHtml(opts.title || "Anggota Tim");
+    const isSubhead = Boolean(opts.isSubhead);
+    const branchClass = isSubhead ? "staff-members-branch staff-members-branch--subhead" : "staff-members-branch";
+    const boxClass = isSubhead ? "staff-members-box staff-members-box--subhead" : "staff-members-box";
+    const listClass = isSubhead ? "staff-members-list staff-members-list--grid" : "staff-members-list";
 
     if (!list.length) {
       return `
-        <div class="staff-members-branch">
-          <div class="staff-members-box">
+        <div class="${branchClass}">
+          <div class="${boxClass}">
             <div class="staff-members-box__header">
-              <span class="staff-members-box__title">Anggota Tim</span>
+              <span class="staff-members-box__title">${title}</span>
               <span class="staff-members-box__count">Tim Pelaksana</span>
             </div>
             <div class="staff-members-placeholder">
@@ -184,37 +189,30 @@
     }
 
     return `
-      <div class="staff-members-branch">
-        <div class="staff-members-box">
+      <div class="${branchClass}">
+        <div class="${boxClass}">
           <div class="staff-members-box__header">
-            <span class="staff-members-box__title">Anggota Tim</span>
+            <span class="staff-members-box__title">${title}</span>
             <span class="staff-members-box__count">${list.length} Pegawai</span>
           </div>
-          <div class="staff-members-list">
+          <ol class="${listClass}">
             ${list
-              .map((member) => {
-                const mName = window.escapeHtml(member.name || "");
-                const mRole = window.escapeHtml(member.role || "");
-                const mPhoto = window.escapeHtml(member.photo || "");
+              .map((member, idx) => {
+                const rawName = typeof member === "string" ? member : member && member.name ? member.name : "";
+                const mName = window.escapeHtml(rawName);
+                const mRole = member && member.role ? window.escapeHtml(member.role) : "";
                 return `
-                  <div class="staff-member-item">
-                    <div class="staff-member-item__photo-frame">
-                      <div class="staff-card__placeholder" aria-hidden="true">${avatarSvg}</div>
-                      ${
-                        mPhoto
-                          ? `<img class="staff-card__photo" src="${mPhoto}" alt="Foto ${mName}${mRole ? ` — ${mRole}` : ""}" />`
-                          : ""
-                      }
-                    </div>
-                    <div>
+                  <li class="staff-member-item">
+                    <span class="staff-member-item__num" aria-hidden="true">${idx + 1}</span>
+                    <div class="staff-member-item__info">
                       <div class="staff-member-item__name">${mName}</div>
                       ${mRole ? `<div class="staff-member-item__role">${mRole}</div>` : ""}
                     </div>
-                  </div>
+                  </li>
                 `;
               })
               .join("")}
-          </div>
+          </ol>
         </div>
       </div>
     `;
@@ -223,7 +221,7 @@
   function syncStaffCardHeights(host) {
     if (!host) return;
     const teamCards = Array.from(host.querySelectorAll(".staff-card--team"));
-    const memberBoxes = Array.from(host.querySelectorAll(".staff-members-box"));
+    const memberBoxes = Array.from(host.querySelectorAll(".org-branches-grid .staff-members-box"));
 
     teamCards.forEach((el) => {
       el.style.minHeight = "";
@@ -254,6 +252,7 @@
     if (!host || !orgData || !orgData.head || !orgData.subhead) return;
 
     const teams = Array.isArray(orgData.teams) ? orgData.teams : [];
+    const subheadMembers = Array.isArray(orgData.subhead.members) ? orgData.subhead.members : [];
     host.innerHTML = `
       <div class="org-tier org-tier--head">
         ${renderStaffPhotoCard({
@@ -267,7 +266,7 @@
 
       <div class="org-connector-vertical" aria-hidden="true"></div>
 
-      <div class="org-tier org-tier--subhead">
+      <div class="org-tier org-tier--subhead org-tier--subhead-with-staff">
         ${renderStaffPhotoCard({
           badge: "Pejabat Struktural",
           name: orgData.subhead.name,
@@ -275,6 +274,14 @@
           photo: orgData.subhead.photo,
           variantClass: "staff-card--subhead"
         })}
+        ${
+          subheadMembers.length
+            ? renderStaffMembersList(subheadMembers, {
+                title: orgData.subhead.membersTitle || "Staf Pelaksana Subbagian Tata Usaha",
+                isSubhead: true
+              })
+            : ""
+        }
       </div>
 
       <div class="org-connector-vertical org-connector-vertical--stem" aria-hidden="true"></div>
@@ -538,6 +545,29 @@
     const listHost = document.getElementById("services-detail-list");
     if (!listHost) return;
 
+    const formatProcedureText = (proc) => {
+      let html = window.escapeHtml(proc);
+      const officialEmail = CONFIG.email || "upt_padang@postel.go.id";
+      const safeEmail = window.escapeHtml(officialEmail);
+      html = html.replace(
+        safeEmail,
+        `<a href="mailto:${safeEmail}" style="color:var(--color-blue-600);font-weight:600;text-decoration:underline;">${safeEmail}</a>`
+      );
+      const waUrl =
+        typeof window.getBalmonWhatsappUrl === "function"
+          ? window.getBalmonWhatsappUrl()
+          : CONFIG.whatsappNumber
+            ? `https://wa.me/${String(CONFIG.whatsappNumber).replace(/[^0-9]/g, "")}`
+            : "";
+      if (waUrl) {
+        html = html.replace(
+          "WhatsApp resmi Balmon Padang",
+          `<a href="${window.escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer" data-wa-official-link="true" style="color:var(--color-blue-600);font-weight:600;text-decoration:underline;">WhatsApp resmi Balmon Padang</a>`
+        );
+      }
+      return html;
+    };
+
     const services = DATA.services || [];
     listHost.innerHTML = services
       .map(
@@ -582,7 +612,7 @@
                     (proc, idx) => `
                     <li>
                       <span class="numbered-list__num">${idx + 1}</span>
-                      <span>${window.escapeHtml(proc)}</span>
+                      <span>${formatProcedureText(proc)}</span>
                     </li>`
                   )
                   .join("")}

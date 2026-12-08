@@ -158,7 +158,7 @@ window.BALMON_DATA = {
         "Surat permohonan resmi apabila membutuhkan data kelembagaan."
       ],
       procedures: [
-        "Menyampaikan permohonan konsultasi secara langsung di loket pelayanan atau melalui email resmi upt_padang@postel.go.id.",
+        "Menyampaikan permohonan konsultasi secara langsung di loket pelayanan, melalui email resmi upt_padang@postel.go.id, atau melalui WhatsApp resmi Balmon Padang.",
         "Petugas pelayanan mencatat dan mengklasifikasikan topik konsultasi.",
         "Tim teknis memberikan penjelasan berdasarkan regulasi yang berlaku.",
         "Masyarakat menerima jawaban tertulis atau pendampingan lanjutan bila diperlukan."
@@ -598,20 +598,38 @@ window.BALMON_DATA = {
      STRUKTUR ORGANISASI & PROFIL PEJABAT / PEGAWAI
      - Untuk mengganti pejabat atau menambah anggota tim, cukup perbarui objek
        di bawah ini.
-     - Simpan file foto di folder `assets/images/pegawai/` sesuai nama file.
+     - Foto resmi hanya digunakan untuk 5 pimpinan/ketua tim di folder
+       `assets/images/pegawai/`. Anggota tim dan staf pelaksana ditampilkan
+       sebagai daftar nama tanpa foto.
      ======================================================================== */
   organizationData: {
     head: {
       levelLabel: "Pimpinan Unit Pelaksana Teknis",
-      title: "Kepala Balmon SFRID Kelas II Padang",
-      name: "Puput Adi Saputro, S.T. M.T.",
+      title: "Kepala Balai Monitor SFRID Kelas II Padang",
+      name: "Puput Adi Saputro, S.T., M.T.",
       photo: "assets/images/pegawai/kepala-balmon.jpg"
     },
     subhead: {
       levelLabel: "Kesekretariatan",
       title: "Kepala Subbagian Tata Usaha",
-      name: "Firman Jaya, A.Md., S.S.",
-      photo: "assets/images/pegawai/kasubbag-tu.jpg"
+      name: "Firman Jaya, A.Md., S.S., M.M.",
+      photo: "assets/images/pegawai/kasubbag-tu.jpg",
+      membersTitle: "Staf Pelaksana Subbagian Tata Usaha",
+      members: [
+        { name: "Intan Merina" },
+        { name: "Tirta Dhany" },
+        { name: "Nasrullah" },
+        { name: "Popi Sandora" },
+        { name: "Riana Syafriyanti" },
+        { name: "Darmil" },
+        { name: "Fauzan Fitrah" },
+        { name: "Ollivia Shadena" },
+        { name: "Sri Handayani" },
+        { name: "Yogi Ardya Putra" },
+        { name: "Greas Carla" },
+        { name: "Elfira" },
+        { name: "Ardi Hidayat" }
+      ]
     },
     teams: [
       {
@@ -619,11 +637,17 @@ window.BALMON_DATA = {
         levelLabel: "Tim Pelaksana",
         teamName: "Tim Sarana dan Prasarana Monitoring Layanan",
         leaderRole: "Ketua Tim Sarana dan Prasarana Monitoring Layanan",
-        leaderName: "Adrisoni",
+        leaderName: "Erlisnawati",
         photo: "assets/images/pegawai/ketua-tim-sarpras.jpg",
-        // Tambahkan anggota tim di bawah ini apabila data resmi telah tersedia:
-        // Contoh: { name: "Nama Lengkap", role: "Jabatan", photo: "assets/images/pegawai/nama-file.jpg" }
-        members: []
+        members: [
+          { name: "Syamsuddin" },
+          { name: "Gazali Syam" },
+          { name: "Wiyono" },
+          { name: "Elinurfemi" },
+          { name: "Muchlis" },
+          { name: "Agung Ikhsan Setiawan" },
+          { name: "Cynthia Monica" }
+        ]
       },
       {
         id: "tim-kualitas-layanan",
@@ -632,8 +656,13 @@ window.BALMON_DATA = {
         leaderRole: "Ketua Tim Bidang Kualitas Layanan Infrastruktur Digital",
         leaderName: "Hendry Junaidi",
         photo: "assets/images/pegawai/ketua-tim-kualitas-layanan.jpg",
-        // Tambahkan anggota tim di bawah ini apabila data resmi telah tersedia:
-        members: []
+        members: [
+          { name: "Gazali Syam" },
+          { name: "Wiyono" },
+          { name: "M. Ilham" },
+          { name: "Satria Budi Permata" },
+          { name: "Tria Yuliandita" }
+        ]
       },
       {
         id: "tim-monitoring-penertiban",
@@ -642,8 +671,23 @@ window.BALMON_DATA = {
         leaderRole: "Ketua Tim Monitoring dan Penertiban",
         leaderName: "Kosar Manurung",
         photo: "assets/images/pegawai/ketua-tim-monitoring-penertiban.jpg",
-        // Tambahkan anggota tim di bawah ini apabila data resmi telah tersedia:
-        members: []
+        members: [
+          { name: "Syamsuddin" },
+          { name: "Gazali Syam" },
+          { name: "M. Ilham" },
+          { name: "Adrisoni" },
+          { name: "Erlisnawati" },
+          { name: "Siska Destalia" },
+          { name: "Martina H. Hutapea" },
+          { name: "Gusrian Antoni" },
+          { name: "Satria Budi Permata" },
+          { name: "Dicky Novriandi" },
+          { name: "Agung Ikhsan Setiawan" },
+          { name: "Harry Satria" },
+          { name: "Tria Yuliandita" },
+          { name: "Tirta Dhany" },
+          { name: "Elva Agustina" }
+        ]
       }
     ]
   }
