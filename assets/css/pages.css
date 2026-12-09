@@ -1139,6 +1139,12 @@
 /* --------------------------------------------------------------------------
    8A. STRUKTUR ORGANISASI & BAGAN PEJABAT/PEGAWAI (HIERARKIS)
    -------------------------------------------------------------------------- */
+.org-chart-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: visible;
+}
+
 .org-chart,
 .staff-org-chart {
   display: flex;
@@ -1187,126 +1193,110 @@
   display: none;
 }
 
-/* Tier 3 Branches Grid (Mobile: left-rail tree; >=768px: 3 equal horizontal cols) */
+/* Tier 3 Branches Grid: always 3 equal horizontal columns with top branch connectors */
 .org-branches-grid {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 0.9rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
   width: 100%;
-  max-width: 460px;
-  padding-top: 18px;
-  padding-left: 28px;
-}
-
-/* Mobile connector bridging center stem to left vertical rail */
-.org-branches-grid::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 10px;
-  width: calc(50% - 10px);
-  height: 2px;
-  background-color: var(--org-line-color);
+  max-width: none;
+  padding-top: 0;
+  padding-left: 0;
 }
 
 .org-branch-col {
   position: relative;
   display: flex;
   flex-direction: column;
+  padding-inline: clamp(0.45rem, 1.1vw, 0.85rem);
+  padding-top: 28px;
+  align-items: stretch;
 }
 
 .org-branch-col::before {
   content: "";
   position: absolute;
-  left: -18px;
+  left: 50%;
   top: 0;
-  bottom: -0.9rem;
-  width: 2px;
-  background-color: var(--org-line-color);
-}
-
-.org-branch-col:first-child::before {
-  top: -18px;
-}
-
-.org-branch-col:last-child::before {
   bottom: auto;
-  height: 50%;
-}
-
-.org-branch-col:first-child:last-child::before {
-  top: -18px;
-  height: calc(50% + 18px);
+  width: 2px;
+  height: 28px;
+  transform: translateX(-50%);
+  background-color: var(--org-line-color);
 }
 
 .org-branch-col::after {
   content: "";
   position: absolute;
-  left: -18px;
-  top: 50%;
-  width: 18px;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: auto;
   height: 2px;
-  transform: translateY(-50%);
   background-color: var(--org-line-color);
 }
 
-@media (min-width: 768px) {
-  .org-branches-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0;
-    max-width: none;
-    padding-top: 0;
-    padding-left: 0;
+.org-branch-col:first-child::after {
+  left: 50%;
+  right: 0;
+}
+
+.org-branch-col:last-child::after {
+  left: 0;
+  right: 50%;
+}
+
+.org-branch-col:only-child::after {
+  display: none;
+}
+
+@media (max-width: 767.98px) {
+  .org-chart-scroll {
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    touch-action: pan-x pan-y;
+    padding-block: 8px 14px;
+    padding-inline: 2px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(29, 111, 216, 0.35) rgba(226, 232, 240, 0.65);
   }
 
-  .org-branches-grid::before {
-    display: none;
+  .org-chart-scroll::-webkit-scrollbar {
+    height: 6px;
+  }
+
+  .org-chart-scroll::-webkit-scrollbar-track {
+    background: rgba(226, 232, 240, 0.65);
+    border-radius: 9999px;
+  }
+
+  .org-chart-scroll::-webkit-scrollbar-thumb {
+    background: rgba(29, 111, 216, 0.38);
+    border-radius: 9999px;
+  }
+
+  .org-chart,
+  .staff-org-chart {
+    width: max-content;
+    min-width: 870px;
+    max-width: none;
   }
 
   .org-branch-col {
-    padding-inline: clamp(0.45rem, 1.1vw, 0.85rem);
-    padding-top: 28px;
-    align-items: stretch;
+    padding-inline: 10px;
   }
 
-  .org-branch-col::before {
-    left: 50%;
-    top: 0;
-    bottom: auto;
-    width: 2px;
-    height: 28px;
-    transform: translateX(-50%);
+  .org-node--head,
+  .staff-card--head {
+    max-width: 320px;
   }
 
-  .org-branch-col:first-child::before,
-  .org-branch-col:last-child::before {
-    top: 0;
-    height: 28px;
-  }
-
-  .org-branch-col::after {
-    top: 0;
-    left: 0;
-    right: 0;
-    width: auto;
-    height: 2px;
-    transform: none;
-  }
-
-  .org-branch-col:first-child::after {
-    left: 50%;
-    right: 0;
-  }
-
-  .org-branch-col:last-child::after {
-    left: 0;
-    right: 50%;
-  }
-
-  .org-branch-col:only-child::after {
-    display: none;
+  .org-node--subhead,
+  .staff-card--subhead {
+    max-width: 310px;
   }
 }
 
@@ -1663,6 +1653,8 @@ button.staff-card--interactive {
   color: inherit;
   text-align: center;
   cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: rgba(29, 111, 216, 0.12);
 }
 
 .staff-card--interactive:hover {
@@ -1724,21 +1716,8 @@ button.staff-card--interactive {
 }
 
 /* Sub-branch: Anggota Tim di bawah masing-masing Ketua Tim */
-@media (min-width: 768px) {
-  .staff-org-chart .org-branches-grid {
-    align-items: start;
-  }
-}
-
-@media (max-width: 767.98px) {
-  .staff-org-chart .org-branch-col::after {
-    /* Sejajarkan garis cabang ke tengah card Ketua Tim pada tampilan seluler */
-    top: 155px;
-  }
-
-  .staff-org-chart .org-branch-col:last-child::before {
-    height: 155px;
-  }
+.staff-org-chart .org-branches-grid {
+  align-items: start;
 }
 
 /* Collapsible Members Container (smooth 0fr -> 1fr auto height) */
@@ -1892,6 +1871,12 @@ button.staff-card--interactive {
 
 @media (min-width: 860px) {
   .staff-members-list--grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767.98px) {
+  .staff-org-chart .staff-members-list--grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }

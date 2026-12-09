@@ -134,6 +134,20 @@
     `;
 
     observeDynamicReveals(host);
+    centerOrgChartScroll(host);
+  }
+
+  function centerOrgChartScroll(host) {
+    if (!host) return;
+    const scroller = host.closest(".org-chart-scroll");
+    if (!scroller) return;
+
+    window.requestAnimationFrame(() => {
+      const overflow = scroller.scrollWidth - scroller.clientWidth;
+      if (overflow > 8) {
+        scroller.scrollLeft = Math.round(overflow / 2);
+      }
+    });
   }
 
   function getChevronDownSvg() {
@@ -270,7 +284,8 @@
       el.style.minHeight = "";
     });
 
-    if (window.innerWidth < 768) return;
+    const branchesGrid = host.querySelector(".org-branches-grid");
+    if (branchesGrid && window.getComputedStyle(branchesGrid).display !== "grid") return;
 
     const maxCardHeight = teamCards.reduce((max, el) => Math.max(max, el.getBoundingClientRect().height), 0);
     if (maxCardHeight > 0) {
@@ -392,6 +407,7 @@
     hydrateStaffPhotos(host);
     observeDynamicReveals(host);
     syncStaffCardHeights(host);
+    centerOrgChartScroll(host);
 
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => syncStaffCardHeights(host)).catch(() => {});
