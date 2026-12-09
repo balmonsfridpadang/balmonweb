@@ -341,7 +341,7 @@
 
 .asn-values-logo--komdigi,
 .asn-values-logo--djid {
-  height: clamp(38px, 5.8vw, 66px);
+  height: clamp(32px, 4.8vw, 54px);
 }
 
 .asn-values-logo--berakhlak {
@@ -367,7 +367,7 @@
 
   .asn-values-logo--komdigi,
   .asn-values-logo--djid {
-    height: 34px;
+    height: 28px;
   }
 
   .asn-values-logo--berakhlak {
@@ -1655,15 +1655,128 @@
   color: var(--color-slate-200);
 }
 
+/* Interactive Expand/Collapse Trigger Cards */
+button.staff-card--interactive {
+  appearance: none;
+  -webkit-appearance: none;
+  font: inherit;
+  color: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+
+.staff-card--interactive:hover {
+  border-color: var(--color-blue-400);
+  box-shadow: var(--shadow-md);
+}
+
+.staff-card--interactive:focus-visible {
+  outline: 2px solid var(--color-blue-500);
+  outline-offset: 3px;
+}
+
+.staff-card--interactive.is-open {
+  border-color: var(--color-blue-500);
+  box-shadow: var(--shadow-md);
+}
+
+.staff-card__toggle-hint {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  margin-top: 0.85rem;
+  padding: 0.34rem 0.78rem;
+  border-radius: var(--radius-full);
+  border: 1px solid #bfdbfe;
+  background-color: var(--color-blue-50);
+  color: var(--color-navy-800);
+  font-family: var(--font-heading);
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1.2;
+  transition: background-color var(--transition-base), border-color var(--transition-base), color var(--transition-base);
+}
+
+.staff-card--interactive:hover .staff-card__toggle-hint,
+.staff-card--interactive.is-open .staff-card__toggle-hint {
+  background-color: #dbeafe;
+  border-color: var(--color-blue-400);
+  color: var(--color-navy-900);
+}
+
+.staff-card__toggle-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.staff-card__toggle-chevron svg {
+  width: 15px;
+  height: 15px;
+}
+
+.staff-card--interactive.is-open .staff-card__toggle-chevron {
+  transform: rotate(180deg);
+}
+
 /* Sub-branch: Anggota Tim di bawah masing-masing Ketua Tim */
+@media (min-width: 768px) {
+  .staff-org-chart .org-branches-grid {
+    align-items: start;
+  }
+}
+
 @media (max-width: 767.98px) {
   .staff-org-chart .org-branch-col::after {
     /* Sejajarkan garis cabang ke tengah card Ketua Tim pada tampilan seluler */
-    top: 140px;
+    top: 155px;
   }
 
   .staff-org-chart .org-branch-col:last-child::before {
-    height: 140px;
+    height: 155px;
+  }
+}
+
+/* Collapsible Members Container (smooth 0fr -> 1fr auto height) */
+.staff-members-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  width: 100%;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    grid-template-rows 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 220ms ease,
+    visibility 0s linear 340ms;
+}
+
+.staff-members-collapse.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    grid-template-rows 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 260ms ease 40ms,
+    visibility 0s linear 0s;
+}
+
+.staff-members-collapse__inner {
+  width: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .staff-members-collapse,
+  .staff-members-collapse.is-open,
+  .staff-card__toggle-chevron {
+    transition: none;
   }
 }
 
@@ -1674,6 +1787,8 @@
   align-items: stretch;
   width: 100%;
   padding-top: 20px;
+  padding-inline: 2px;
+  padding-bottom: 6px;
 }
 
 .staff-members-branch::before {
@@ -1684,10 +1799,11 @@
   width: 2px;
   height: 20px;
   transform: translateX(-50%);
-  background-color: var(--color-slate-300);
+  background-color: var(--org-line-color);
 }
 
 .staff-members-box {
+  height: auto;
   border-radius: var(--radius-lg);
   border: 1px solid var(--border-color);
   background-color: var(--color-white);
@@ -1727,11 +1843,24 @@
 
 .staff-members-branch--subhead {
   max-width: 780px;
+  margin-inline: auto;
   padding-top: 22px;
+  padding-bottom: 12px;
 }
 
 .staff-members-branch--subhead::before {
   height: 22px;
+  background-color: var(--org-line-color);
+}
+
+.staff-members-branch--subhead::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  height: 12px;
+  transform: translateX(-50%);
   background-color: var(--org-line-color);
 }
 

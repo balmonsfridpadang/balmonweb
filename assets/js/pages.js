@@ -136,28 +136,67 @@
     observeDynamicReveals(host);
   }
 
-  function renderStaffPhotoCard({ badge, name, role, photo, variantClass }) {
+  function getChevronDownSvg() {
+    return `
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="6 9 12 15 18 9"></polyline>
+      </svg>
+    `;
+  }
+
+  function renderStaffPhotoCard({ badge, name, role, photo, variantClass, toggle }) {
     const safeName = window.escapeHtml(name);
     const safeRole = window.escapeHtml(role);
     const safePhoto = window.escapeHtml(photo || "");
     const avatarSvg = getStaffAvatarSvg();
 
+    const innerContent = `
+      <div class="staff-card__photo-frame">
+        <div class="staff-card__placeholder" aria-hidden="true">
+          ${avatarSvg}
+          <span class="staff-card__placeholder-text">Foto Resmi</span>
+        </div>
+        ${
+          safePhoto
+            ? `<img class="staff-card__photo" src="${safePhoto}" alt="Foto ${safeName} — ${safeRole}" />`
+            : ""
+        }
+      </div>
+      <span class="staff-card__badge">${window.escapeHtml(badge)}</span>
+      ${
+        toggle
+          ? `<span class="staff-card__name" role="heading" aria-level="3">${safeName}</span>
+             <span class="staff-card__role">${safeRole}</span>
+             <span class="staff-card__toggle-hint">
+               <span class="staff-card__toggle-text">Lihat ${window.escapeHtml(toggle.entityLabel)} (${toggle.count})</span>
+               <span class="staff-card__toggle-chevron" aria-hidden="true">${getChevronDownSvg()}</span>
+             </span>`
+          : `<h3 class="staff-card__name">${safeName}</h3>
+             <p class="staff-card__role">${safeRole}</p>`
+      }
+    `;
+
+    if (toggle) {
+      const safePanelId = window.escapeHtml(toggle.panelId);
+      const safeLabel = window.escapeHtml(toggle.entityLabel);
+      return `
+        <button
+          type="button"
+          class="staff-card staff-card--interactive ${variantClass} reveal"
+          aria-expanded="false"
+          aria-controls="${safePanelId}"
+          data-staff-toggle="${safePanelId}"
+          data-entity-label="${safeLabel}"
+          data-member-count="${Number(toggle.count) || 0}"
+        >
+          ${innerContent}
+        </button>
+      `;
+    }
+
     return `
       <article class="staff-card ${variantClass} reveal">
-        <div class="staff-card__photo-frame">
-          <div class="staff-card__placeholder" aria-hidden="true">
-            ${avatarSvg}
-            <span class="staff-card__placeholder-text">Foto Resmi</span>
-          </div>
-          ${
-            safePhoto
-              ? `<img class="staff-card__photo" src="${safePhoto}" alt="Foto ${safeName} — ${safeRole}" />`
-              : ""
-          }
-        </div>
-        <span class="staff-card__badge">${window.escapeHtml(badge)}</span>
-        <h3 class="staff-card__name">${safeName}</h3>
-        <p class="staff-card__role">${safeRole}</p>
+        ${innerContent}
       </article>
     `;
   }
@@ -167,29 +206,25 @@
     const opts = options || {};
     const title = window.escapeHtml(opts.title || "Anggota Tim");
     const isSubhead = Boolean(opts.isSubhead);
+    const safePanelId = window.escapeHtml(opts.panelId || "");
     const branchClass = isSubhead ? "staff-members-branch staff-members-branch--subhead" : "staff-members-branch";
     const boxClass = isSubhead ? "staff-members-box staff-members-box--subhead" : "staff-members-box";
     const listClass = isSubhead ? "staff-members-list staff-members-list--grid" : "staff-members-list";
 
-    if (!list.length) {
-      return `
-        <div class="${branchClass}">
-          <div class="${boxClass}">
-            <div class="staff-members-box__header">
-              <span class="staff-members-box__title">${title}</span>
-              <span class="staff-members-box__count">Tim Pelaksana</span>
-            </div>
-            <div class="staff-members-placeholder">
-              <strong>Daftar Anggota Tim</strong>
-              Daftar pegawai pelaksana tim ini akan ditampilkan sesuai pembaruan data kepegawaian resmi.
-            </div>
+    const boxInner = !list.length
+      ? `
+        <div class="${boxClass}">
+          <div class="staff-members-box__header">
+            <span class="staff-members-box__title">${title}</span>
+            <span class="staff-members-box__count">Tim Pelaksana</span>
+          </div>
+          <div class="staff-members-placeholder">
+            <strong>Daftar Anggota Tim</strong>
+            Daftar pegawai pelaksana tim ini akan ditampilkan sesuai pembaruan data kepegawaian resmi.
           </div>
         </div>
-      `;
-    }
-
-    return `
-      <div class="${branchClass}">
+      `
+      : `
         <div class="${boxClass}">
           <div class="staff-members-box__header">
             <span class="staff-members-box__title">${title}</span>
@@ -214,6 +249,15 @@
               .join("")}
           </ol>
         </div>
+      `;
+
+    return `
+      <div class="staff-members-collapse" id="${safePanelId}" aria-hidden="true" data-staff-panel="${safePanelId}">
+        <div class="staff-members-collapse__inner">
+          <div class="${branchClass}">
+            ${boxInner}
+          </div>
+        </div>
       </div>
     `;
   }
@@ -221,12 +265,8 @@
   function syncStaffCardHeights(host) {
     if (!host) return;
     const teamCards = Array.from(host.querySelectorAll(".staff-card--team"));
-    const memberBoxes = Array.from(host.querySelectorAll(".org-branches-grid .staff-members-box"));
 
     teamCards.forEach((el) => {
-      el.style.minHeight = "";
-    });
-    memberBoxes.forEach((el) => {
       el.style.minHeight = "";
     });
 
@@ -238,13 +278,38 @@
         el.style.minHeight = `${Math.ceil(maxCardHeight)}px`;
       });
     }
+  }
 
-    const maxBoxHeight = memberBoxes.reduce((max, el) => Math.max(max, el.getBoundingClientRect().height), 0);
-    if (maxBoxHeight > 0) {
-      memberBoxes.forEach((el) => {
-        el.style.minHeight = `${Math.ceil(maxBoxHeight)}px`;
-      });
-    }
+  function bindStaffOrgChartToggles(host) {
+    if (!host || host.dataset.togglesBound === "true") return;
+    host.dataset.togglesBound = "true";
+
+    host.addEventListener("click", (event) => {
+      const btn = event.target.closest("[data-staff-toggle]");
+      if (!btn || !host.contains(btn)) return;
+
+      const panelId = btn.getAttribute("data-staff-toggle");
+      if (!panelId) return;
+      const panel = document.getElementById(panelId);
+      if (!panel) return;
+
+      const isExpanded = btn.getAttribute("aria-expanded") === "true";
+      const nextExpanded = !isExpanded;
+
+      btn.setAttribute("aria-expanded", String(nextExpanded));
+      btn.classList.toggle("is-open", nextExpanded);
+      panel.classList.toggle("is-open", nextExpanded);
+      panel.setAttribute("aria-hidden", String(!nextExpanded));
+
+      const textEl = btn.querySelector(".staff-card__toggle-text");
+      if (textEl) {
+        const entityLabel = btn.getAttribute("data-entity-label") || "Anggota";
+        const count = btn.getAttribute("data-member-count") || "0";
+        textEl.textContent = nextExpanded
+          ? `Tutup ${entityLabel} (${count})`
+          : `Lihat ${entityLabel} (${count})`;
+      }
+    });
   }
 
   function renderStaffOrgChart(orgData) {
@@ -253,6 +318,8 @@
 
     const teams = Array.isArray(orgData.teams) ? orgData.teams : [];
     const subheadMembers = Array.isArray(orgData.subhead.members) ? orgData.subhead.members : [];
+    const subheadPanelId = "staff-panel-subhead";
+
     host.innerHTML = `
       <div class="org-tier org-tier--head">
         ${renderStaffPhotoCard({
@@ -272,11 +339,19 @@
           name: orgData.subhead.name,
           role: orgData.subhead.title,
           photo: orgData.subhead.photo,
-          variantClass: "staff-card--subhead"
+          variantClass: "staff-card--subhead",
+          toggle: subheadMembers.length
+            ? {
+                panelId: subheadPanelId,
+                entityLabel: "Staf",
+                count: subheadMembers.length
+              }
+            : null
         })}
         ${
           subheadMembers.length
             ? renderStaffMembersList(subheadMembers, {
+                panelId: subheadPanelId,
                 title: orgData.subhead.membersTitle || "Staf Pelaksana Subbagian Tata Usaha",
                 isSubhead: true
               })
@@ -288,23 +363,32 @@
 
       <div class="org-branches-grid">
         ${teams
-          .map(
-            (team) => `
+          .map((team, idx) => {
+            const members = Array.isArray(team.members) ? team.members : [];
+            const teamSlug = team.id ? String(team.id).replace(/[^a-zA-Z0-9_-]/g, "") : `team-${idx + 1}`;
+            const panelId = `staff-panel-${teamSlug}`;
+            return `
           <div class="org-branch-col">
             ${renderStaffPhotoCard({
               badge: "Ketua Tim",
               name: team.leaderName,
               role: team.leaderRole,
               photo: team.photo,
-              variantClass: "staff-card--team"
+              variantClass: "staff-card--team",
+              toggle: {
+                panelId,
+                entityLabel: "Anggota",
+                count: members.length
+              }
             })}
-            ${renderStaffMembersList(team.members)}
-          </div>`
-          )
+            ${renderStaffMembersList(members, { panelId })}
+          </div>`;
+          })
           .join("")}
       </div>
     `;
 
+    bindStaffOrgChartToggles(host);
     hydrateStaffPhotos(host);
     observeDynamicReveals(host);
     syncStaffCardHeights(host);
