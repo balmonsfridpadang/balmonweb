@@ -57,33 +57,77 @@
       </svg>`;
   }
 
+  function loadImageAsset(img) {
+    return new Promise((resolve) => {
+      if (!img) {
+        resolve(false);
+        return;
+      }
+      const finish = () => {
+        const ok = img.naturalWidth > 0;
+        if (ok && typeof img.decode === "function") {
+          img.decode().then(() => resolve(true)).catch(() => resolve(true));
+        } else {
+          resolve(ok);
+        }
+      };
+      if (img.complete) {
+        finish();
+        return;
+      }
+      img.addEventListener("load", finish, { once: true });
+      img.addEventListener("error", () => resolve(false), { once: true });
+    });
+  }
+
   function hydrateStaffPhotos(root) {
     if (!root) return;
-    root.querySelectorAll(".staff-card__photo").forEach((img) => {
-      const frame = img.closest(".staff-card__photo-frame, .staff-member-item__photo-frame");
-      if (!frame) return;
+    if (root._headPhotoTimer) {
+      window.clearInterval(root._headPhotoTimer);
+      root._headPhotoTimer = null;
+    }
 
-      const handleSuccess = () => {
-        frame.classList.add("has-photo");
-        frame.classList.remove("is-missing");
-      };
+    root.querySelectorAll(".staff-card__photo-frame").forEach((frame) => {
+      const baseImg = frame.querySelector(".staff-card__photo--base, .staff-card__photo");
+      const overlayImg = frame.querySelector(".staff-card__photo--overlay");
+      if (!baseImg) return;
 
-      const handleError = () => {
-        img.style.display = "none";
-        frame.classList.remove("has-photo");
-        frame.classList.add("is-missing");
-      };
-
-      if (img.complete) {
-        if (img.naturalWidth > 0) {
-          handleSuccess();
+      loadImageAsset(baseImg).then((baseOk) => {
+        if (baseOk) {
+          frame.classList.add("has-photo");
+          frame.classList.remove("is-missing");
         } else {
-          handleError();
+          baseImg.style.display = "none";
+          frame.classList.remove("has-photo");
+          frame.classList.add("is-missing");
         }
-      } else {
-        img.addEventListener("load", handleSuccess, { once: true });
-        img.addEventListener("error", handleError, { once: true });
-      }
+
+        if (!overlayImg || frame.getAttribute("data-photo-rotator") !== "true") return;
+
+        loadImageAsset(overlayImg).then((overlayOk) => {
+          if (!overlayOk) {
+            overlayImg.style.display = "none";
+            return;
+          }
+          if (!baseOk) {
+            frame.classList.add("has-photo");
+            frame.classList.remove("is-missing");
+            overlayImg.classList.add("is-active");
+            return;
+          }
+
+          let showSecond = false;
+          root._headPhotoTimer = window.setInterval(() => {
+            if (!document.body.contains(overlayImg)) {
+              window.clearInterval(root._headPhotoTimer);
+              root._headPhotoTimer = null;
+              return;
+            }
+            showSecond = !showSecond;
+            overlayImg.classList.toggle("is-active", showSecond);
+          }, 5000);
+        });
+      });
     });
   }
 
@@ -158,23 +202,27 @@
     `;
   }
 
-  function renderStaffPhotoCard({ badge, name, role, photo, variantClass, toggle }) {
+  function renderStaffPhotoCard({ badge, name, role, photo, photos, variantClass, toggle }) {
     const safeName = window.escapeHtml(name);
     const safeRole = window.escapeHtml(role);
-    const safePhoto = window.escapeHtml(photo || "");
+    const photoList = (Array.isArray(photos) && photos.length ? photos : photo ? [photo] : []).filter(Boolean);
+    const hasRotator = photoList.length > 1;
     const avatarSvg = getStaffAvatarSvg();
 
+    const photoTags = photoList.length
+      ? hasRotator
+        ? `<img class="staff-card__photo staff-card__photo--base is-active" src="${window.escapeHtml(photoList[0])}" alt="Foto ${safeName} — ${safeRole}" loading="eager" decoding="async" />
+           <img class="staff-card__photo staff-card__photo--overlay" src="${window.escapeHtml(photoList[1])}" alt="Foto ${safeName} — ${safeRole}" loading="eager" decoding="async" aria-hidden="true" />`
+        : `<img class="staff-card__photo staff-card__photo--base is-active" src="${window.escapeHtml(photoList[0])}" alt="Foto ${safeName} — ${safeRole}" loading="eager" decoding="async" />`
+      : "";
+
     const innerContent = `
-      <div class="staff-card__photo-frame">
+      <div class="staff-card__photo-frame"${hasRotator ? ' data-photo-rotator="true"' : ""}>
         <div class="staff-card__placeholder" aria-hidden="true">
           ${avatarSvg}
           <span class="staff-card__placeholder-text">Foto Resmi</span>
         </div>
-        ${
-          safePhoto
-            ? `<img class="staff-card__photo" src="${safePhoto}" alt="Foto ${safeName} — ${safeRole}" />`
-            : ""
-        }
+        ${photoTags}
       </div>
       <span class="staff-card__badge">${window.escapeHtml(badge)}</span>
       ${
@@ -342,6 +390,7 @@
           name: orgData.head.name,
           role: orgData.head.title,
           photo: orgData.head.photo,
+          photos: orgData.head.photos,
           variantClass: "staff-card--head"
         })}
       </div>
@@ -645,88 +694,756 @@
     const listHost = document.getElementById("services-detail-list");
     if (!listHost) return;
 
-    const formatProcedureText = (proc) => {
-      let html = window.escapeHtml(proc);
+    const getWhatsappUrl = () =>
+      typeof window.getBalmonWhatsappUrl === "function"
+        ? window.getBalmonWhatsappUrl()
+        : CONFIG.whatsappNumber
+          ? `https://wa.me/${String(CONFIG.whatsappNumber).replace(/[^0-9]/g, "")}`
+          : "";
+
+    const formatServiceText = (rawText) => {
+      let html = window.escapeHtml(rawText || "");
       const officialEmail = CONFIG.email || "upt_padang@postel.go.id";
       const safeEmail = window.escapeHtml(officialEmail);
+      const waUrl = getWhatsappUrl();
+
+      html = html.replace(/(https:\/\/[^\s<>"')]+)/g, (match) => {
+        const cleanUrl = match.replace(/[.,;:]+$/, "");
+        const trailing = match.slice(cleanUrl.length);
+        return `<a class="service-inline-link" href="${cleanUrl}" target="_blank" rel="noopener noreferrer">${cleanUrl}</a>${trailing}`;
+      });
+
       html = html.replace(
-        safeEmail,
-        `<a href="mailto:${safeEmail}" style="color:var(--color-blue-600);font-weight:600;text-decoration:underline;">${safeEmail}</a>`
+        new RegExp(safeEmail.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g"),
+        `<a class="service-inline-link" href="mailto:${safeEmail}">${safeEmail}</a>`
       );
-      const waUrl =
-        typeof window.getBalmonWhatsappUrl === "function"
-          ? window.getBalmonWhatsappUrl()
-          : CONFIG.whatsappNumber
-            ? `https://wa.me/${String(CONFIG.whatsappNumber).replace(/[^0-9]/g, "")}`
-            : "";
+
       if (waUrl) {
         html = html.replace(
-          "WhatsApp resmi Balmon Padang",
-          `<a href="${window.escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer" data-wa-official-link="true" style="color:var(--color-blue-600);font-weight:600;text-decoration:underline;">WhatsApp resmi Balmon Padang</a>`
+          /WhatsApp resmi Balmon Padang/g,
+          `<a class="service-inline-link" href="${window.escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer" data-wa-official-link="true">WhatsApp resmi Balmon Padang</a>`
         );
       }
+
       return html;
     };
 
-    const services = DATA.services || [];
-    listHost.innerHTML = services
-      .map(
-        (s) => `
-        <article class="service-detail-card" id="${s.id}">
-          <div class="service-detail-card__head">
-            <div class="service-detail-card__title-group">
-              <div class="service-card__icon" style="margin-bottom:0;">
-                ${window.getBalmonIcon(s.icon)}
-              </div>
-              <div>
-                <span class="badge badge--blue" style="margin-bottom:0.4rem;">Layanan Publik Resmi</span>
-                <h2 style="font-size:1.375rem;">${window.escapeHtml(s.title)}</h2>
-              </div>
+    const renderNumberedItems = (items, isOrdered) => {
+      const tag = isOrdered ? "ol" : "ul";
+      return `
+        <${tag} class="numbered-list">
+          ${(items || [])
+            .map(
+              (item, idx) => `
+              <li>
+                <span class="numbered-list__num">${idx + 1}</span>
+                <span>${formatServiceText(item)}</span>
+              </li>`
+            )
+            .join("")}
+        </${tag}>`;
+    };
+
+    const renderRequirementsCol = (s) => {
+      if (Array.isArray(s.requirementGroups) && s.requirementGroups.length) {
+        return s.requirementGroups
+          .map(
+            (grp) => `
+            <div class="service-subgroup">
+              <h5 class="service-subgroup__title">${window.escapeHtml(grp.title)}</h5>
+              ${renderNumberedItems(grp.items, false)}
+            </div>`
+          )
+          .join("");
+      }
+      return renderNumberedItems(s.requirements, false);
+    };
+
+    const renderProceduresCol = (s) => {
+      if (Array.isArray(s.procedureGroups) && s.procedureGroups.length) {
+        return s.procedureGroups
+          .map(
+            (grp) => `
+            <div class="service-subgroup">
+              <h5 class="service-subgroup__title">${window.escapeHtml(grp.title)}</h5>
+              ${renderNumberedItems(grp.items, true)}
+            </div>`
+          )
+          .join("");
+      }
+      return renderNumberedItems(s.procedures, true);
+    };
+
+    const renderActionButtons = (s) => {
+      const links = Array.isArray(s.officialLinks) ? s.officialLinks : [];
+      const waUrl = getWhatsappUrl();
+      const centerLinks = links.filter((l) => l.kind !== "consult" && l.kind !== "consult-wa");
+      const consultLinks = links.filter((l) => l.kind === "consult" || l.kind === "consult-wa");
+
+      const centerHtml = centerLinks
+        .map((l) => {
+          const btnClass =
+            l.kind === "standard"
+              ? "btn btn--outline btn--sm service-action-btn--standard"
+              : l.kind === "system"
+                ? "btn btn--primary btn--sm"
+                : "btn btn--outline btn--sm";
+          const iconName = l.kind === "standard" ? "download" : "externalLink";
+          return `
+            <a class="${btnClass}" href="${window.escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer">
+              ${window.getBalmonIcon(iconName)}
+              <span>${window.escapeHtml(l.label)}</span>
+            </a>`;
+        })
+        .join("");
+
+      const hasWaInConsult = consultLinks.some((l) => l.kind === "consult-wa");
+      const consultHtml = [
+        ...consultLinks.map((l) => {
+          if (l.kind === "consult-wa") {
+            const href = waUrl || l.url;
+            return `
+              <a class="btn btn--wa-official btn--sm" href="${window.escapeHtml(href)}" target="_blank" rel="noopener noreferrer" data-wa-official-link="true">
+                ${window.getBalmonIcon("whatsapp")}
+                <span>${window.escapeHtml(l.label)}</span>
+              </a>`;
+          }
+          return `
+            <a class="btn btn--balmon-consult btn--sm" href="${window.escapeHtml(l.url)}">
+              ${window.getBalmonIcon("message-square")}
+              <span>${window.escapeHtml(l.label)}</span>
+            </a>`;
+        }),
+        !hasWaInConsult && waUrl
+          ? `<a class="btn btn--wa-official btn--sm" href="${window.escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer" data-wa-official-link="true">
+               ${window.getBalmonIcon("whatsapp")}
+               <span>WhatsApp Balmon Padang</span>
+             </a>`
+          : ""
+      ].join("");
+
+      return `
+        <div class="service-links-panel">
+          ${
+            centerHtml
+              ? `<div class="service-links-group">
+                   <span class="service-links-group__label">Sistem &amp; Informasi Resmi DJID (Pusat)</span>
+                   <div class="service-links-group__btns">${centerHtml}</div>
+                 </div>`
+              : ""
+          }
+          <div class="service-links-group">
+            <span class="service-links-group__label">Konsultasi &amp; Pendampingan Balmon Padang (UPT)</span>
+            <div class="service-links-group__btns">${consultHtml}</div>
+          </div>
+        </div>`;
+    };
+
+    const maklumat = DATA.maklumatPelayanan || {
+      id: "maklumat-pelayanan",
+      badge: "Komitmen Pelayanan Publik",
+      title: "Maklumat Pelayanan",
+      subtitle: "Balai Monitor Spektrum Frekuensi Radio dan Infrastruktur Digital Kelas II Padang",
+      pdfUrl: "assets/documents/maklumat-pelayanan.pdf",
+      downloadName: "Maklumat-Pelayanan-Balmon-SFRID-Kelas-II-Padang.pdf"
+    };
+
+    const renderServiceCardHtml = (s) => {
+      const legalList = Array.isArray(s.legalBasis) ? s.legalBasis : [];
+      const previewLegal = legalList.slice(0, 4);
+      const extraLegalCount = Math.max(0, legalList.length - previewLegal.length);
+
+      return `
+      <article class="service-detail-card" id="${window.escapeHtml(s.id)}">
+        <div class="service-detail-card__head">
+          <div class="service-detail-card__title-group">
+            <div class="service-card__icon" style="margin-bottom:0;">
+              ${window.getBalmonIcon(s.icon)}
             </div>
-            <a class="btn btn--primary btn--sm" href="kontak.html">Ajukan / Konsultasi</a>
+            <div>
+              <span class="badge badge--blue" style="margin-bottom:0.4rem;">${window.escapeHtml(s.categoryBadge || "Layanan Publik Resmi")}</span>
+              <h2 style="font-size:1.375rem;">${window.escapeHtml(s.title)}</h2>
+            </div>
+          </div>
+          <div class="service-detail-card__head-actions">
+            <button type="button" class="btn btn--primary btn--sm" data-service-detail-btn="${window.escapeHtml(s.id)}">
+              ${window.getBalmonIcon("eye")}
+              <span>Detail Lengkap</span>
+            </button>
+            <a class="btn btn--balmon-consult btn--sm" href="kontak.html">
+              ${window.getBalmonIcon("message-square")}
+              <span>Ajukan Konsultasi</span>
+            </a>
+          </div>
+        </div>
+
+        <p class="service-detail-card__desc">${window.escapeHtml(s.description)}</p>
+
+        ${
+          s.authorityNote
+            ? `<div class="service-authority-box">
+                 <div class="service-authority-box__title">${window.getBalmonIcon("shieldCheck")} <span>Kewenangan Pusat (DJID) &amp; UPT Balmon Padang</span></div>
+                 <p>${window.escapeHtml(s.authorityNote)}</p>
+               </div>`
+            : ""
+        }
+
+        ${
+          Array.isArray(s.subTypes) && s.subTypes.length
+            ? `<div class="service-subtypes">
+                 <h3 class="service-section-label">Jenis / Klasifikasi Layanan</h3>
+                 <div class="service-subtypes-grid">
+                   ${s.subTypes
+                     .map(
+                       (item) => `
+                       <div class="service-subtype-item">
+                         <strong>${window.escapeHtml(item.name)}</strong>
+                         <p>${window.escapeHtml(item.summary)}</p>
+                       </div>`
+                     )
+                     .join("")}
+                 </div>
+               </div>`
+            : ""
+        }
+
+        ${
+          Array.isArray(s.applicantTracks) && s.applicantTracks.length
+            ? `<div class="service-subtypes">
+                 <h3 class="service-section-label">Jalur Pemohon Berdasarkan Ketentuan</h3>
+                 <div class="service-tracks-grid">
+                   ${s.applicantTracks
+                     .map(
+                       (tr) => `
+                       <div class="service-track-item">
+                         <strong>${window.escapeHtml(tr.title)}</strong>
+                         <p>${formatServiceText(tr.desc)}</p>
+                       </div>`
+                     )
+                     .join("")}
+                 </div>
+               </div>`
+            : ""
+        }
+
+        <div class="service-detail-cols">
+          <div class="service-subbox">
+            <h4>${window.getBalmonIcon("fileText")} <span>Persyaratan Layanan</span></h4>
+            ${renderRequirementsCol(s)}
           </div>
 
-          <p style="margin-bottom:1.35rem;">${window.escapeHtml(s.description)}</p>
+          <div class="service-subbox">
+            <h4>${window.getBalmonIcon("activity")} <span>Prosedur / Mekanisme Pelayanan</span></h4>
+            ${renderProceduresCol(s)}
+          </div>
+        </div>
+
+        <div class="service-facts-grid" aria-label="Standar Pelayanan ${window.escapeHtml(s.title)}">
+          <div class="service-fact-card service-fact-card--slate">
+            <span class="service-fact-card__label">Jangka Waktu Penyelesaian</span>
+            <p class="service-fact-card__value">${window.escapeHtml(s.completionTime || "Sesuai ketentuan standar pelayanan resmi DJID.")}</p>
+          </div>
+          <div class="service-fact-card service-fact-card--slate">
+            <span class="service-fact-card__label">Biaya / Tarif</span>
+            <p class="service-fact-card__value">${window.escapeHtml(s.fee || "Sesuai ketentuan peraturan perundang-undangan PNBP.")}</p>
+          </div>
+          <div class="service-fact-card">
+            <span class="service-fact-card__label">Produk Pelayanan</span>
+            <p class="service-fact-card__value">${window.escapeHtml(s.serviceProduct || "-")}</p>
+          </div>
+          <div class="service-fact-card">
+            <span class="service-fact-card__label">Dasar Hukum (${legalList.length})</span>
+            <ul class="service-legal-list">
+              ${previewLegal.map((law) => `<li>${window.escapeHtml(law)}</li>`).join("")}
+            </ul>
+            ${
+              extraLegalCount > 0
+                ? `<button type="button" class="service-legal-more-btn" data-service-detail-btn="${window.escapeHtml(s.id)}">
+                     Lihat ${extraLegalCount} dasar hukum lainnya &amp; detail lengkap →
+                   </button>`
+                : ""
+            }
+          </div>
+        </div>
+
+        ${renderActionButtons(s)}
+
+        <div class="service-detail-card__footer">
+          <span class="service-detail-card__note">${window.escapeHtml(s.contactNote)}</span>
+          <button type="button" class="service-card__link service-card__link--btn" data-service-detail-btn="${window.escapeHtml(s.id)}">
+            <span>Buka Detail Lengkap</span>
+            ${window.getBalmonIcon("arrowRight")}
+          </button>
+        </div>
+      </article>`;
+    };
+
+    const renderMaklumatCardHtml = () => {
+      const safeTitle = window.escapeHtml(maklumat.title || "Maklumat Pelayanan");
+      const safeBadge = window.escapeHtml(maklumat.badge || "Komitmen Pelayanan Publik");
+      const safeSubtitle = window.escapeHtml(
+        maklumat.subtitle || "Balai Monitor Spektrum Frekuensi Radio dan Infrastruktur Digital Kelas II Padang"
+      );
+      const safePdfUrl = window.escapeHtml(maklumat.pdfUrl || "assets/documents/maklumat-pelayanan.pdf");
+      const safeDlName = window.escapeHtml(
+        maklumat.downloadName || "Maklumat-Pelayanan-Balmon-SFRID-Kelas-II-Padang.pdf"
+      );
+
+      return `
+      <article class="service-detail-card service-detail-card--maklumat" id="${window.escapeHtml(maklumat.id || "maklumat-pelayanan")}">
+        <div class="service-detail-card__head">
+          <div class="service-detail-card__title-group">
+            <div class="service-card__icon" style="margin-bottom:0;">
+              ${window.getBalmonIcon("shieldCheck")}
+            </div>
+            <div>
+              <span class="badge badge--blue" style="margin-bottom:0.4rem;">${safeBadge}</span>
+              <h2 style="font-size:1.375rem;">${safeTitle}</h2>
+            </div>
+          </div>
+          <div class="maklumat-actions">
+            <button type="button" class="btn btn--primary btn--sm" id="maklumat-zoom-btn">
+              ${window.getBalmonIcon("eye")}
+              <span>Perbesar Tampilan</span>
+            </button>
+            <a class="btn btn--outline btn--sm" href="${safePdfUrl}" target="_blank" rel="noopener noreferrer">
+              ${window.getBalmonIcon("externalLink")}
+              <span>Buka PDF</span>
+            </a>
+            <a class="btn btn--outline btn--sm" href="${safePdfUrl}" download="${safeDlName}">
+              ${window.getBalmonIcon("download")}
+              <span>Unduh PDF</span>
+            </a>
+          </div>
+        </div>
+
+        <p class="maklumat-card__intro">
+          Dokumen resmi ${safeTitle} ${safeSubtitle} ditampilkan utuh sesuai naskah aslinya sebagai komitmen pelayanan publik sebelum seluruh daftar layanan.
+        </p>
+
+        <div class="maklumat-viewer-wrap">
+          <div class="maklumat-viewer-stage" id="maklumat-viewer-stage">
+            <div class="maklumat-viewer-status" id="maklumat-pdf-status">
+              Memuat dokumen resmi Maklumat Pelayanan...
+            </div>
+            <canvas
+              id="maklumat-pdf-canvas"
+              class="maklumat-pdf-canvas"
+              role="img"
+              aria-label="Dokumen Resmi Maklumat Pelayanan Balai Monitor SFRID Kelas II Padang"
+            ></canvas>
+          </div>
+        </div>
+
+        <div class="maklumat-card__footer">
+          <span class="maklumat-card__meta">Dokumen PDF Resmi (1 Halaman) — Klik <strong>Perbesar Tampilan</strong> untuk membaca detail lebih dekat.</span>
+          <a class="service-card__link" href="${safePdfUrl}" target="_blank" rel="noopener noreferrer">Buka Dokumen Asli ${window.getBalmonIcon("arrowRight")}</a>
+        </div>
+      </article>`;
+    };
+
+    const renderContactAndComplaintHtml = () => {
+      const officialEmail = CONFIG.email || "upt_padang@postel.go.id";
+      const waUrl = getWhatsappUrl() || "https://wa.me/628116600111";
+      const waRaw = String(CONFIG.whatsappNumber || "628116600111").replace(/[^0-9]/g, "");
+      const center = CONFIG.centerContact || {};
+      const centerCallCenter = center.callCenter || "159";
+      const centerExt = center.callCenterExtension || "Ext. 2";
+      const centerHours = center.callCenterHours || "Senin – Jumat: 07.00 – 17.00 WIB";
+      const centerWa = center.whatsappNumber || "628111100159";
+      const centerWaDisplay = center.whatsappDisplay || "0811-1100-159 (WAYAN)";
+      const centerEmail = center.email || "callcenter_djid@komdigi.go.id";
+      const portalUrl = center.portalUrl || "https://pelayanansdppi.postel.go.id/";
+      const gangguanUrl = center.disturbancePortalUrl || "https://laporgangguansfr.postel.go.id/";
+      const sp4nUrl = CONFIG.sp4nLaporUrl || "https://www.lapor.go.id";
+
+      return `
+      <section class="service-detail-card service-contact-section" id="informasi-kontak-pengaduan" aria-labelledby="kontak-pengaduan-layanan-heading">
+        <div class="service-detail-card__head">
+          <div class="service-detail-card__title-group">
+            <div class="service-card__icon" style="margin-bottom:0;">
+              ${window.getBalmonIcon("mail")}
+            </div>
+            <div>
+              <span class="badge badge--blue" style="margin-bottom:0.4rem;">Kanal Resmi UPT &amp; Pusat</span>
+              <h2 id="kontak-pengaduan-layanan-heading" style="font-size:1.375rem;">Informasi Kontak dan Pengaduan</h2>
+            </div>
+          </div>
+          <a class="btn btn--balmon-consult btn--sm" href="kontak.html">
+            ${window.getBalmonIcon("message-square")}
+            <span>Buka Halaman Kontak</span>
+          </a>
+        </div>
+
+        <p class="service-detail-card__desc">
+          Kanal komunikasi resmi dipisahkan antara layanan Unit Pelaksana Teknis (UPT) Balai Monitor SFRID Kelas II Padang dan kanal pelayanan/pengaduan pusat Direktorat Jenderal Infrastruktur Digital (DJID) Kementerian Komdigi.
+        </p>
+
+        <div class="service-contact-grid">
+          <div class="info-box service-contact-box">
+            <span class="badge badge--blue" style="margin-bottom:0.65rem;">Kontak Resmi UPT Balmon Padang</span>
+            <h3>Balai Monitor SFRID Kelas II Padang</h3>
+            <p class="service-contact-box__sub">Untuk konsultasi layanan, pendampingan teknis, UNAR, Bimtek IKRAN/SJJD/SJJJ, dan laporan gangguan di wilayah Provinsi Sumatera Barat.</p>
+            <ul class="service-contact-list">
+              <li>
+                <strong>Email Resmi:</strong>
+                <a href="mailto:${window.escapeHtml(officialEmail)}">${window.escapeHtml(officialEmail)}</a>
+              </li>
+              <li>
+                <strong>WhatsApp Resmi:</strong>
+                <a href="${window.escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer" data-wa-official-link="true">+${window.escapeHtml(waRaw)} (WhatsApp Balmon Padang)</a>
+              </li>
+              <li>
+                <strong>Telepon / Kontak Resmi:</strong>
+                <span>+${window.escapeHtml(waRaw)} (terintegrasi saluran resmi Balmon Padang)</span>
+              </li>
+              <li>
+                <strong>Jam Pelayanan UPT:</strong>
+                <span>${window.escapeHtml(CONFIG.serviceHours || "Senin – Kamis: 08.00 – 16.00 WIB | Jumat: 08.00 – 16.30 WIB")}</span>
+              </li>
+              <li>
+                <strong>Wilayah Layanan:</strong>
+                <span>${window.escapeHtml(CONFIG.address || "Kota Padang, Provinsi Sumatera Barat")}</span>
+              </li>
+            </ul>
+            <div class="service-contact-box__actions">
+              <a class="btn btn--balmon-consult btn--sm" href="kontak.html">Formulir Kontak &amp; Konsultasi</a>
+              <a class="btn btn--wa-official btn--sm" href="${window.escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer" data-wa-official-link="true">
+                ${window.getBalmonIcon("whatsapp")}
+                <span>Hubungi WhatsApp Resmi</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="info-box info-box--navy service-contact-box service-contact-box--center">
+            <span class="badge badge--cyan" style="margin-bottom:0.65rem;">Kanal Pusat DJID &amp; Pengaduan Nasional</span>
+            <h3>Direktorat Jenderal Infrastruktur Digital (DJID)</h3>
+            <p class="service-contact-box__sub">Untuk pengurusan izin pusat (ISR, IPFR, REOR, IAR/IKRAP), gangguan spektrum nasional, dan pengaduan pelayanan publik terpadu.</p>
+            <ul class="service-contact-list service-contact-list--dark">
+              <li>
+                <strong>Call Center Komdigi / DJID:</strong>
+                <span>${window.escapeHtml(centerCallCenter)} (${window.escapeHtml(centerExt)}) — ${window.escapeHtml(centerHours)}</span>
+              </li>
+              <li>
+                <strong>WhatsApp Pelayanan DJID (WAYAN):</strong>
+                <a href="https://wa.me/${window.escapeHtml(centerWa)}" target="_blank" rel="noopener noreferrer">${window.escapeHtml(centerWaDisplay)}</a>
+              </li>
+              <li>
+                <strong>Email Contact Center DJID:</strong>
+                <a href="mailto:${window.escapeHtml(centerEmail)}">${window.escapeHtml(centerEmail)}</a>
+              </li>
+              <li>
+                <strong>Portal Pengaduan Gangguan SFR:</strong>
+                <a href="${window.escapeHtml(gangguanUrl)}" target="_blank" rel="noopener noreferrer">${window.escapeHtml(gangguanUrl)}</a>
+              </li>
+              <li>
+                <strong>Portal Pelayanan Frekuensi DJID:</strong>
+                <a href="${window.escapeHtml(portalUrl)}" target="_blank" rel="noopener noreferrer">${window.escapeHtml(portalUrl)}</a>
+              </li>
+            </ul>
+            <div class="service-contact-box__actions">
+              <a class="btn btn--accent btn--sm" href="${window.escapeHtml(gangguanUrl)}" target="_blank" rel="noopener noreferrer">Lapor Gangguan SFR</a>
+              <a class="btn btn--outline-white btn--sm" href="${window.escapeHtml(sp4nUrl)}" target="_blank" rel="noopener noreferrer">Akses SP4N-LAPOR!</a>
+            </div>
+          </div>
+        </div>
+      </section>`;
+    };
+
+    const openServiceDetailModal = (serviceId) => {
+      const s = (DATA.services || []).find((item) => item.id === serviceId);
+      if (!s) return;
+
+      if (typeof window.openBalmonModal !== "function") {
+        window.location.hash = s.id;
+        return;
+      }
+
+      const infoModal = document.getElementById("info-modal");
+      if (infoModal) {
+        infoModal.classList.add("modal-backdrop--wide");
+        if (!infoModal.dataset.maklumatObserverBound) {
+          infoModal.dataset.maklumatObserverBound = "true";
+          const observer = new MutationObserver(() => {
+            if (!infoModal.classList.contains("is-open") && infoModal.classList.contains("modal-backdrop--wide")) {
+              infoModal.classList.remove("modal-backdrop--wide");
+            }
+          });
+          observer.observe(infoModal, { attributes: true, attributeFilter: ["class"] });
+        }
+      }
+
+      const modalHtml = `
+        <div class="service-modal-content">
+          <div class="service-modal-summary">
+            <span class="badge badge--blue">${window.escapeHtml(s.categoryBadge || "Layanan Publik Resmi")}</span>
+            <p style="margin-top:0.6rem;">${window.escapeHtml(s.description)}</p>
+          </div>
+
+          ${
+            s.authorityNote
+              ? `<div class="service-authority-box">
+                   <div class="service-authority-box__title">${window.getBalmonIcon("shieldCheck")} <span>Pembagian Kewenangan Pusat &amp; UPT</span></div>
+                   <p>${window.escapeHtml(s.authorityNote)}</p>
+                 </div>`
+              : ""
+          }
+
+          ${
+            Array.isArray(s.subTypes) && s.subTypes.length
+              ? `<div class="service-subtypes">
+                   <h3 class="service-section-label">Jenis / Klasifikasi Layanan</h3>
+                   <div class="service-subtypes-grid">
+                     ${s.subTypes
+                       .map(
+                         (item) => `
+                         <div class="service-subtype-item">
+                           <strong>${window.escapeHtml(item.name)}</strong>
+                           <p>${window.escapeHtml(item.summary)}</p>
+                         </div>`
+                       )
+                       .join("")}
+                   </div>
+                 </div>`
+              : ""
+          }
+
+          ${
+            Array.isArray(s.applicantTracks) && s.applicantTracks.length
+              ? `<div class="service-subtypes">
+                   <h3 class="service-section-label">Jalur Pemohon Berdasarkan Ketentuan</h3>
+                   <div class="service-tracks-grid">
+                     ${s.applicantTracks
+                       .map(
+                         (tr) => `
+                         <div class="service-track-item">
+                           <strong>${window.escapeHtml(tr.title)}</strong>
+                           <p>${formatServiceText(tr.desc)}</p>
+                         </div>`
+                       )
+                       .join("")}
+                   </div>
+                 </div>`
+              : ""
+          }
 
           <div class="service-detail-cols">
             <div class="service-subbox">
-              <h4>${window.getBalmonIcon("fileText")} <span>Persyaratan Layanan</span></h4>
-              <ul class="numbered-list">
-                ${(s.requirements || [])
-                  .map(
-                    (req, idx) => `
-                    <li>
-                      <span class="numbered-list__num">${idx + 1}</span>
-                      <span>${window.escapeHtml(req)}</span>
-                    </li>`
-                  )
-                  .join("")}
+              <h4>${window.getBalmonIcon("fileText")} <span>Persyaratan Lengkap</span></h4>
+              ${renderRequirementsCol(s)}
+            </div>
+            <div class="service-subbox">
+              <h4>${window.getBalmonIcon("activity")} <span>Prosedur Lengkap</span></h4>
+              ${renderProceduresCol(s)}
+            </div>
+          </div>
+
+          <div class="service-facts-grid">
+            <div class="service-fact-card service-fact-card--slate">
+              <span class="service-fact-card__label">Jangka Waktu Penyelesaian</span>
+              <p class="service-fact-card__value">${window.escapeHtml(s.completionTime || "-")}</p>
+            </div>
+            <div class="service-fact-card service-fact-card--slate">
+              <span class="service-fact-card__label">Biaya / Tarif</span>
+              <p class="service-fact-card__value">${window.escapeHtml(s.fee || "-")}</p>
+            </div>
+            <div class="service-fact-card">
+              <span class="service-fact-card__label">Produk Pelayanan</span>
+              <p class="service-fact-card__value">${window.escapeHtml(s.serviceProduct || "-")}</p>
+            </div>
+            <div class="service-fact-card">
+              <span class="service-fact-card__label">Dasar Hukum Lengkap (${(s.legalBasis || []).length})</span>
+              <ul class="service-legal-list">
+                ${(s.legalBasis || []).map((law) => `<li>${window.escapeHtml(law)}</li>`).join("")}
               </ul>
             </div>
+          </div>
 
-            <div class="service-subbox">
-              <h4>${window.getBalmonIcon("activity")} <span>Prosedur Pelayanan</span></h4>
-              <ol class="numbered-list">
-                ${(s.procedures || [])
-                  .map(
-                    (proc, idx) => `
-                    <li>
-                      <span class="numbered-list__num">${idx + 1}</span>
-                      <span>${formatProcedureText(proc)}</span>
-                    </li>`
-                  )
-                  .join("")}
-              </ol>
+          ${renderActionButtons(s)}
+        </div>`;
+
+      window.openBalmonModal(s.title, modalHtml);
+    };
+
+    const services = DATA.services || [];
+    const cardsHtml = [
+      renderMaklumatCardHtml(),
+      ...services.map((s) => renderServiceCardHtml(s)),
+      renderContactAndComplaintHtml()
+    ];
+    listHost.innerHTML = cardsHtml.join("");
+
+    listHost.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-service-detail-btn]");
+      if (!btn) return;
+      const serviceId = btn.getAttribute("data-service-detail-btn");
+      if (serviceId) openServiceDetailModal(serviceId);
+    });
+
+    initMaklumatPdfViewer(maklumat);
+  }
+
+  function initMaklumatPdfViewer(maklumat) {
+    const pdfUrl = (maklumat && maklumat.pdfUrl) || "assets/documents/maklumat-pelayanan.pdf";
+    const dlName = (maklumat && maklumat.downloadName) || "Maklumat-Pelayanan-Balmon-SFRID-Kelas-II-Padang.pdf";
+    const stage = document.getElementById("maklumat-viewer-stage");
+    const canvas = document.getElementById("maklumat-pdf-canvas");
+    const statusEl = document.getElementById("maklumat-pdf-status");
+    const zoomBtn = document.getElementById("maklumat-zoom-btn");
+    if (!stage || !canvas) return;
+
+    const PDFJS_WORKER_SRC = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    let pdfDocPromise = null;
+
+    function getPdfDocument() {
+      if (!window.pdfjsLib) {
+        return Promise.reject(new Error("PDF.js tidak tersedia."));
+      }
+      if (window.pdfjsLib.GlobalWorkerOptions) {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_SRC;
+      }
+      if (!pdfDocPromise) {
+        pdfDocPromise = window.pdfjsLib.getDocument({ url: pdfUrl }).promise;
+      }
+      return pdfDocPromise;
+    }
+
+    async function renderPageToCanvas(targetCanvas, targetPixelWidth) {
+      const pdfDoc = await getPdfDocument();
+      const page = await pdfDoc.getPage(1);
+      const unscaled = page.getViewport({ scale: 1 });
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const scale = Math.max((targetPixelWidth * dpr) / unscaled.width, 1.5);
+      const viewport = page.getViewport({ scale });
+
+      targetCanvas.width = Math.floor(viewport.width);
+      targetCanvas.height = Math.floor(viewport.height);
+
+      const ctx = targetCanvas.getContext("2d", { alpha: false });
+      await page.render({ canvasContext: ctx, viewport }).promise;
+      return { width: unscaled.width, height: unscaled.height };
+    }
+
+    function renderFallbackObject() {
+      if (statusEl) statusEl.style.display = "none";
+      canvas.style.display = "none";
+      if (stage.querySelector(".maklumat-pdf-fallback")) return;
+      const fallback = document.createElement("div");
+      fallback.className = "maklumat-pdf-fallback";
+      fallback.innerHTML = `
+        <object class="maklumat-pdf-object" data="${window.escapeHtml(pdfUrl)}#view=FitH" type="application/pdf" aria-label="Dokumen Maklumat Pelayanan">
+          <div class="maklumat-pdf-fallback__msg">
+            <p>Pratinjau PDF langsung tidak didukung pada peramban ini.</p>
+            <a class="btn btn--primary btn--sm" href="${window.escapeHtml(pdfUrl)}" target="_blank" rel="noopener noreferrer">Buka PDF Maklumat Pelayanan</a>
+          </div>
+        </object>
+      `;
+      stage.appendChild(fallback);
+    }
+
+    const stageWidth = stage.clientWidth || 1100;
+    renderPageToCanvas(canvas, Math.max(stageWidth, 1100))
+      .then(() => {
+        if (statusEl) statusEl.style.display = "none";
+        canvas.classList.add("is-ready");
+      })
+      .catch(() => {
+        renderFallbackObject();
+      });
+
+    if (zoomBtn) {
+      zoomBtn.addEventListener("click", () => {
+        if (typeof window.openBalmonModal !== "function") {
+          window.open(pdfUrl, "_blank", "noopener,noreferrer");
+          return;
+        }
+
+        const infoModal = document.getElementById("info-modal");
+        if (infoModal) {
+          infoModal.classList.add("modal-backdrop--wide");
+          if (!infoModal.dataset.maklumatObserverBound) {
+            infoModal.dataset.maklumatObserverBound = "true";
+            const observer = new MutationObserver(() => {
+  if (!infoModal.classList.contains("is-open") && infoModal.classList.contains("modal-backdrop--wide")) {
+    infoModal.classList.remove("modal-backdrop--wide");
+  }
+});
+            observer.observe(infoModal, { attributes: true, attributeFilter: ["class"] });
+          }
+        }
+
+        window.openBalmonModal(
+          "Maklumat Pelayanan — Balmon SFRID Kelas II Padang",
+          `
+            <div class="maklumat-modal-toolbar">
+              <div class="maklumat-modal-zoom-group" role="group" aria-label="Kontrol Pembesaran PDF">
+                <button type="button" class="btn btn--outline btn--sm" id="maklumat-zoom-out" aria-label="Perkecil tampilan">−</button>
+                <span class="maklumat-modal-zoom-label" id="maklumat-zoom-label">100%</span>
+                <button type="button" class="btn btn--outline btn--sm" id="maklumat-zoom-in" aria-label="Perbesar tampilan">+</button>
+                <button type="button" class="btn btn--outline btn--sm" id="maklumat-zoom-reset">Reset</button>
+              </div>
+              <div class="maklumat-modal-link-group">
+                <a class="btn btn--outline btn--sm" href="${window.escapeHtml(pdfUrl)}" target="_blank" rel="noopener noreferrer">Buka Tab Baru</a>
+                <a class="btn btn--primary btn--sm" href="${window.escapeHtml(pdfUrl)}" download="${window.escapeHtml(dlName)}">Unduh PDF</a>
+              </div>
             </div>
-          </div>
+            <div class="maklumat-modal-viewport" id="maklumat-modal-viewport">
+              <div class="maklumat-viewer-status" id="maklumat-modal-status">Menyiapkan tampilan resolusi tinggi...</div>
+              <canvas id="maklumat-modal-canvas" class="maklumat-modal-canvas" role="img" aria-label="Pratinjau Penuh Maklumat Pelayanan"></canvas>
+            </div>
+          `
+        );
 
-          <div style="margin-top:1.25rem;display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;justify-content:space-between;padding-top:1rem;border-top:1px solid var(--border-color);">
-            <span style="font-size:0.875rem;color:var(--text-muted);">${window.escapeHtml(s.contactNote)}</span>
-            <a class="service-card__link" href="kontak.html">Hubungi Unit Pelayanan ${window.getBalmonIcon("arrowRight")}</a>
-          </div>
-        </article>`
-      )
-      .join("");
+        const modalCanvas = document.getElementById("maklumat-modal-canvas");
+        const modalViewport = document.getElementById("maklumat-modal-viewport");
+        const modalStatus = document.getElementById("maklumat-modal-status");
+        const zoomOutBtn = document.getElementById("maklumat-zoom-out");
+        const zoomInBtn = document.getElementById("maklumat-zoom-in");
+        const zoomResetBtn = document.getElementById("maklumat-zoom-reset");
+        const zoomLabel = document.getElementById("maklumat-zoom-label");
+        let zoomPct = 100;
+
+        const applyZoom = () => {
+          if (!modalCanvas) return;
+          modalCanvas.style.width = `${zoomPct}%`;
+          if (zoomLabel) zoomLabel.textContent = `${zoomPct}%`;
+        };
+
+        if (zoomOutBtn) {
+          zoomOutBtn.addEventListener("click", () => {
+            zoomPct = Math.max(75, zoomPct - 25);
+            applyZoom();
+          });
+        }
+        if (zoomInBtn) {
+          zoomInBtn.addEventListener("click", () => {
+            zoomPct = Math.min(250, zoomPct + 25);
+            applyZoom();
+          });
+        }
+        if (zoomResetBtn) {
+          zoomResetBtn.addEventListener("click", () => {
+            zoomPct = 100;
+            applyZoom();
+          });
+        }
+
+        if (modalCanvas) {
+          renderPageToCanvas(modalCanvas, 1600)
+            .then(() => {
+              if (modalStatus) modalStatus.style.display = "none";
+              modalCanvas.classList.add("is-ready");
+              applyZoom();
+            })
+            .catch(() => {
+              if (modalStatus) modalStatus.style.display = "none";
+              if (modalViewport) {
+                modalViewport.innerHTML = `<iframe class="pdf-viewer-frame" src="${window.escapeHtml(pdfUrl)}#view=FitH" title="Pratinjau Maklumat Pelayanan"></iframe>`;
+              }
+            });
+        }
+      });
+    }
   }
 
   function initKontakPage() {

@@ -92,11 +92,14 @@
       label: "Layanan",
       href: "layanan.html",
       children: [
+        { label: "Maklumat Pelayanan", href: "layanan.html#maklumat-pelayanan" },
         { label: "Perizinan Spektrum Frekuensi Radio", href: "layanan.html#perizinan-sfr" },
         { label: "Konsultasi dan Informasi", href: "layanan.html#konsultasi-informasi" },
         { label: "Penanganan Gangguan Frekuensi Radio", href: "layanan.html#penanganan-gangguan" },
-        { label: "Sertifikasi Operator Radio", href: "layanan.html#sertifikasi-operator" },
-        { label: "Ujian Negara Amatir Radio", href: "layanan.html#unar" },
+        { label: "Sertifikasi Operator Radio (SOR)", href: "layanan.html#sertifikasi-operator" },
+        { label: "UNAR, IAR & IKRAP", href: "layanan.html#unar" },
+        { label: "Komunikasi Radio Perikanan (IKRAN)", href: "layanan.html#komunikasi-radio-perikanan" },
+        { label: "Kontak & Pengaduan Layanan", href: "layanan.html#informasi-kontak-pengaduan" },
         { label: "FAQ Layanan", href: "layanan.html#faq" }
       ]
     },
