@@ -1076,7 +1076,6 @@ window.BALMON_DATA = {
           { name: "Syamsuddin" },
           { name: "Gazali Syam" },
           { name: "M. Ilham" },
-          { name: "Adrisoni" },
           { name: "Erlisnawati" },
           { name: "Siska Destalia" },
           { name: "Martina H. Hutapea" },
